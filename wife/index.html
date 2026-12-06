@@ -108,7 +108,26 @@ var S;
 function load(){try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
   if(!S||typeof S!=='object')S={p:null,days:{},waist:{}};
   if(!S.days)S.days={};if(!S.waist)S.waist={};}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('저장 공간 문제가 있어요')}}
+var BASE='https://script.google.com/macros/s/AKfycbxgpVCmuxQ-5fAP575T2qCTvjyrHIoz9ux1wMBqMu6zP89maakXGUm2qwtyIlhd89j9Kw/exec';
+var SK=null;try{var hm=location.hash.match(/k=([^&]+)/);if(hm){localStorage.setItem('lite_k',hm[1])}SK=localStorage.getItem('lite_k')}catch(e){}
+var flushT=null,flushing=false;
+function save(){try{if(SK){if(!S.pend)S.pend={};S.pend[ymd(new Date())]=1}localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('저장 공간 문제가 있어요')}schedFlush()}
+function schedFlush(){if(!SK)return;clearTimeout(flushT);flushT=setTimeout(flush,900)}
+function payFor(k){
+  var d=S.days[k]||{c:{}},c=d.c||{},o={t:'day',d:k,n:score(k),c:CH.map(function(x){return !!c[x[0]]}),two:!!d.two,read:!!(S.read&&S.read[k]),wt:d.wt||'',wa:S.waist[k]||'',xp:xpOf(),lv:lvOf(xpOf()).l};
+  if(S.share!==false){var cd=d.cond||{};o.cond={e:cd.e||'',sy:(cd.sy||[]).join(', '),mp:cd.mp||'',memo:cd.memo||''}}
+  return o;
+}
+function profPay(){var p=S.p||{};return {t:'prof',name:p.name,h:p.h,w:p.w,goal:p.goal,age:p.age,act:p.act,start:p.start,why:p.why,share:S.share!==false}}
+function flush(){
+  if(!SK||flushing||!S.pend)return;var ks=Object.keys(S.pend);if(!ks.length)return;
+  flushing=true;var k=ks[0];
+  var pay=k==='__p'?profPay():payFor(k);
+  fetch(BASE+'?a=wifeSave&k='+encodeURIComponent(SK)+'&p='+encodeURIComponent(JSON.stringify(pay))).then(function(r){return r.json()}).then(function(j){
+    flushing=false;if(j&&j.ok){delete S.pend[k];try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(Object.keys(S.pend).length)flush()}
+  }).catch(function(){flushing=false;setTimeout(flush,30000)});
+}
+function backfill(){if(!SK||S.bf)return;S.pend=S.pend||{};Object.keys(S.days).forEach(function(k){S.pend[k]=1});if(S.p)S.pend.__p=1;S.bf=1;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 load();
 var $=function(s){return document.querySelector(s)};
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
@@ -222,7 +241,7 @@ function mascot(sc,lv){
 }
 var LVN=['새싹','시작','꾸준','단단','탄탄','라인','빛','반짝','주인공','레전드'];
 function good(k){var d=S.days[k];return !!d&&(score(k)>=4||!!d.two)}
-function xpOf(){var x=0;Object.keys(S.days).forEach(function(k){var d=S.days[k],sc=score(k);x+=sc*10+(sc===7?20:0)+(d.two?10:0)+(d.wt?5:0)});x+=Object.keys(S.waist).length*10;x+=Object.keys(S.opens||{}).length*5+(S.bonus||0)+Object.keys(S.read||{}).length*5;return x}
+function xpOf(){var x=0;Object.keys(S.days).forEach(function(k){var d=S.days[k],sc=score(k);x+=sc*10+(sc===7?20:0)+(d.two?10:0)+(d.wt?5:0)});x+=Object.keys(S.waist).length*10;x+=Object.keys(S.opens||{}).length*5+(S.bonus||0)+Object.keys(S.read||{}).length*5+Object.keys(S.days).filter(function(k){var c=S.days[k].cond;return c&&(c.e||c.mp||(c.sy&&c.sy.length)||c.memo)}).length*5;return x}
 function lvOf(x){var l=Math.floor(Math.sqrt(x/40))+1;return {l:l,from:40*(l-1)*(l-1),to:40*l*l}}
 function streak(){
   var n=0,d=new Date(),skips=0,sinceSkip=99;
@@ -330,6 +349,13 @@ function viewToday(){
   var tipCard='<div class="card"><h3>오늘의 건강 상식 <span class="tag s">'+tp.c+'</span></h3><div style="margin-top:10px"><b style="font-size:17px">'+tp.t+'</b></div><p style="font-size:14px;line-height:1.65;margin-top:6px">'+tp.b+'</p><p class="hint" style="margin:8px 0 10px">'+(tp.r?'근거 보기: '+ev(tp.r):'일반 의학·영양 상식이에요. 개인 진단·처방은 아니에요.')+'</p><div class="row"><button class="btn'+(rd?' ghost':'')+'" data-a="rd" style="flex:1">'+(rd?'읽었어요 ✓':'읽었어요 +5')+'</button><button class="btn ghost" data-a="nt" style="flex:1">다른 상식</button></div></div>';
   var two=d.two;
   s+='<button class="big2'+((two||sc>=4)?' done':'')+'" data-a="two"><div><div class="t1">'+((two||sc>=4)?'오늘 이미 성공했어요':'오늘 하나만 한다면')+'</div><div class="t2">'+((two||sc>=4)?'한 번 더 해도 좋아요 · 딱 2분':'⏱️ 딱 2분만 시작하기')+'</div></div><div class="go">›</div></button>';
+  var cd=d.cond||{},SYM=['피곤함','어지러움','두통','붓기','소화불편','통증','잠 설침','마음이 힘듦'],MP=['없음','적음','보통','많음'],EN=['😴','😕','🙂','😊','🤩'];
+  var cc='<div class="card"><h3>오늘 몸 상태 <span class="tag s">+5점</span></h3><p class="hint">'+((S.share===false||!SK)?'기록은 이 휴대폰에만 저장돼요.':'이 칸의 기록은 남편 구글 시트에도 함께 저장돼요. 내 정보에서 끌 수 있어요.')+'</p>';
+  cc+='<div class="small muted" style="margin-bottom:6px">컨디션</div><div class="moods">'+EN.map(function(e,i){return '<button class="mood'+(cd.e===i+1?' on':'')+'" data-a="cnd" data-v="'+(i+1)+'">'+e+'</button>'}).join('')+'</div>';
+  cc+='<div class="small muted" style="margin:12px 0 6px">증상 (해당되는 것)</div><div style="display:flex;flex-wrap:wrap;gap:6px">'+SYM.map(function(x){var on=(cd.sy||[]).indexOf(x)>=0;return '<button class="fs" style="min-height:38px;'+(on?'background:var(--rose);color:#17161a;border-color:var(--rose)':'')+'" data-a="sym" data-v="'+x+'">'+x+'</button>'}).join('')+'</div>';
+  cc+='<div class="small muted" style="margin:12px 0 6px">생리</div><div style="display:flex;gap:6px">'+MP.map(function(x){var on=cd.mp===x;return '<button class="fs" style="flex:1;min-height:38px;padding:0;'+(on?'background:var(--rose);color:#17161a;border-color:var(--rose)':'')+'" data-a="mp" data-v="'+x+'">'+x+'</button>'}).join('')+'</div>';
+  cc+='<div class="small muted" style="margin:12px 0 6px">메모 (먹은 약·영양제·특이사항 등)</div><input id="memo" type="text" placeholder="예: 오후에 어지러웠음" value="'+esc(cd.memo||'')+'"></div>';
+  s+=cc;
   if(!S.guideOff&&dn<=7){s+='<div class="card"><h3>이렇게 쓰면 돼요 <button class="tag" data-a="goff" style="border:0">알겠어요</button></h3><ul class="t"><li><b>하루 하나만</b> 체크해도 경험치가 쌓여요. 4개 이상이면 오늘은 성공이에요.</li><li>쉬는 날이 있어도 <b>점수는 절대 안 줄어요</b>. 돌아오면 보너스예요.</li><li>처음 3주는 <b>10~15분 예열 운동</b>이에요. 힘들면 ‘딱 2분’만요.</li><li>이유가 궁금한 건 <b>근거 ●</b> 표시를 눌러 보세요.</li></ul></div>'}
   var ql=questList();
   s+='<div class="card"><h3>이번 주 퀘스트 <span class="tag s">완료마다 +30점</span></h3><div style="margin-top:10px">'+ql.map(function(q){var pc=Math.min(100,Math.round(q[2]/q[3]*100));return '<div style="margin-bottom:12px"><div class="between row small"><b style="font-size:14px">'+q[1]+'</b><span class="muted">'+Math.min(q[2],q[3])+' / '+q[3]+(q[2]>=q[3]?' ✓':'')+'</span></div><div class="bar"><i style="width:'+pc+'%"></i></div></div>'}).join('')+'</div></div>';
@@ -426,6 +452,7 @@ function setupView(first){
   '<label class="f">평소 활동량</label><select id="p_act"><option value="1.2"'+(p.act==1.2?' selected':'')+'>거의 앉아서 지내요</option><option value="1.3"'+(p.act==1.3?' selected':'')+'>가볍게 움직여요</option><option value="1.4"'+(p.act==1.4?' selected':'')+'>꽤 많이 움직여요</option></select>'+
   '<label class="f">내가 시작한 이유 (선택, 한 줄)</label><input id="p_why" type="text" placeholder="예: 가볍고 건강하게 오래 살고 싶어서" value="'+esc(p.why||'')+'">'+
   
+  '<label class="f">몸 상태 기록 공유</label><select id="p_share"><option value="1"'+(S.share!==false?' selected':'')+'>남편 시트에 함께 저장</option><option value="0"'+(S.share===false?' selected':'')+'>이 휴대폰에만 저장</option></select><div class="small muted" style="margin-top:4px">체크·몸무게는 기본으로 함께 저장돼요. 이 설정은 ‘오늘 몸 상태’(컨디션·증상·생리·메모)에만 적용돼요.</div>'+
   '<label class="f">시작일</label><input id="p_start" type="text" value="'+p.start+'" placeholder="2026-12-07">'+
   '<button class="btn full" data-a="savep" style="margin-top:14px">저장</button></div>';
   if(!first){var c=calc();
@@ -448,6 +475,9 @@ document.addEventListener('click',function(e){
   else if(a==='chk'){var kk=ymd(new Date()),px=xpOf(),d=day(kk);d.c[v]=!d.c[v];commit(px,kk)}
   else if(a==='two'){startTimer()}
   else if(a==='rd'){var kr=ymd(new Date());if(!S.read)S.read={};if(!S.read[kr]){var pr=xpOf();S.read[kr]=1;commit(pr,kr);toast('+5점')}}
+  else if(a==='cnd'){var dc=day(ymd(new Date()));dc.cond=dc.cond||{};var px4=xpOf();dc.cond.e=dc.cond.e===+v?'':+v;commit(px4,ymd(new Date()))}
+  else if(a==='sym'){var ds=day(ymd(new Date()));ds.cond=ds.cond||{};var arr2=ds.cond.sy||[],ix=arr2.indexOf(v);if(ix>=0)arr2.splice(ix,1);else arr2.push(v);ds.cond.sy=arr2;var px5=xpOf();commit(px5,ymd(new Date()))}
+  else if(a==='mp'){var dm2=day(ymd(new Date()));dm2.cond=dm2.cond||{};dm2.cond.mp=dm2.cond.mp===v?'':v;var px6=xpOf();commit(px6,ymd(new Date()))}
   else if(a==='goff'){S.guideOff=1;save();render()}
   else if(a==='nt'){S.tipN=(S.tipN||0)+1;save();render()}
   else if(a==='tip'){sheet='tip'+v;render()}
@@ -460,11 +490,13 @@ document.addEventListener('click',function(e){
     if(!(h>120&&h<220)||!(w2>30&&w2<250)||!(g>30&&g<250)||!(ag>14&&ag<100)){toast('숫자를 다시 확인해 주세요');return}
     if(!/^\d{4}-\d{2}-\d{2}$/.test(st))st=ymd(new Date());
     S.p={name:$('#p_name').value.trim(),h:h,w:w2,goal:g,age:ag,act:parseFloat($('#p_act').value),why:$('#p_why').value.trim(),start:st};
+    S.share=$('#p_share').value!=='0';if(SK){S.pend=S.pend||{};S.pend.__p=1}
     save();tab='today';render();toast('저장했어요');
   }
   else if(a==='exp'){var t=JSON.stringify(S);if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){toast('복사했어요. 메모에 붙여 두세요')},function(){prompt('복사하세요',t)});else prompt('복사하세요',t)}
   else if(a==='imp'){var t2=prompt('복사해 둔 기록을 붙여넣으세요');if(!t2)return;try{var o=JSON.parse(t2);if(!o||!o.days)throw 0;S=o;save();render();toast('복원했어요')}catch(x){toast('형식이 맞지 않아요')}}
 });
+document.addEventListener('change',function(e){if(e.target.id==='memo'){var dm3=day(ymd(new Date()));dm3.cond=dm3.cond||{};var px7=xpOf();dm3.cond.memo=e.target.value.trim();commit(px7,ymd(new Date()))}});
 document.addEventListener('focusin',function(e){if(/INPUT|SELECT/.test(e.target.tagName))document.body.classList.add('kb')});
 document.addEventListener('focusout',function(){setTimeout(function(){var t=document.activeElement;if(!t||!/INPUT|SELECT/.test(t.tagName))document.body.classList.remove('kb')},100)});
 function visit(){
@@ -477,8 +509,10 @@ function visit(){
     celeb={e:'🐰',t:'돌아왔네요! 보너스 +20점',d:'쉬어도 기록은 그대로예요. 경험치도 하나도 안 줄었어요. 오늘 하나만 이어서 해요.'+(f.length?' (새 배지: '+f[0][2]+')':'')};
   }else{save()}
 }
+backfill();
 visit();
 render();
+schedFlush();
 if(celeb)boom();
 })();
 </script>
