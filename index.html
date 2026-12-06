@@ -813,11 +813,34 @@ function props(fig) {
 function drawDemo(d, p) {
   var P = {}, k;
   for (k in d.A) P[k] = [d.A[k][0] + (d.B[k][0] - d.A[k][0]) * p, d.A[k][1] + (d.B[k][1] - d.A[k][1]) * p];
+  var W = { 'sh-el': 14, 'el-wr': 10, 'hip-kn': 17, 'kn-an': 12, 'hip-kn2': 16, 'kn2-an2': 11, 'sh-hd': 9 };
+  var LT = '#c9a66b', DK = '#9c7f4f', OUT = '#14181f';
+  function ln(a, b, w, c) {
+    var q = P[a], r = P[b];
+    return '<line x1="' + q[0].toFixed(1) + '" y1="' + q[1].toFixed(1) + '" x2="' + r[0].toFixed(1) + '" y2="' + r[1].toFixed(1) + '" stroke="' + c + '" stroke-width="' + w + '" stroke-linecap="round"/>';
+  }
+  function limb(a, b, c) {
+    var w = W[a + '-' + b];
+    return ln(a, b, w + 3, OUT) + ln(a, b, w, c);
+  }
+  /* torso: 어깨는 넓게, 허리는 좁게 (역삼각형) */
+  var sx = P.sh[0], sy = P.sh[1], hx = P.hip[0], hy = P.hip[1];
+  var dx = hx - sx, dy = hy - sy, L = Math.sqrt(dx * dx + dy * dy) || 1, nx = -dy / L, ny = dx / L;
+  var ws = 15, wh = 9;
+  var tp = [[sx + nx * ws, sy + ny * ws], [hx + nx * wh, hy + ny * wh], [hx - nx * wh, hy - ny * wh], [sx - nx * ws, sy - ny * ws]]
+    .map(function (q) { return q[0].toFixed(1) + ',' + q[1].toFixed(1); }).join(' ');
+  var torso = '<polygon points="' + tp + '" fill="' + LT + '" stroke="' + OUT + '" stroke-width="3" stroke-linejoin="round"/>';
+  var cx = sx + dx * 0.3 + nx * 4, cy = sy + dy * 0.3 + ny * 4;
+  var chest = '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="8" fill="#e0c48c" opacity=".55"/>';
   var s = '';
-  SEGS[d.fig].forEach(function (sg) {
-    s += '<line x1="' + P[sg[0]][0].toFixed(1) + '" y1="' + P[sg[0]][1].toFixed(1) + '" x2="' + P[sg[1]][0].toFixed(1) + '" y2="' + P[sg[1]][1].toFixed(1) + '" stroke="#c9a66b" stroke-width="7" stroke-linecap="round"/>';
-  });
-  s += '<circle cx="' + P.hd[0].toFixed(1) + '" cy="' + P.hd[1].toFixed(1) + '" r="10" fill="#efe9dc"/>';
+  if (P.kn2) s += limb('hip', 'kn2', DK) + limb('kn2', 'an2', DK);
+  s += limb('hip', 'kn', DK === '' ? LT : LT) + limb('kn', 'an', LT);
+  s += torso + chest;
+  s += limb('sh', 'hd', LT);
+  s += limb('sh', 'el', LT) + limb('el', 'wr', LT);
+  s += '<circle cx="' + sx.toFixed(1) + '" cy="' + sy.toFixed(1) + '" r="10" fill="#e0c48c" stroke="' + OUT + '" stroke-width="3"/>';
+  s += '<circle cx="' + P.wr[0].toFixed(1) + '" cy="' + P.wr[1].toFixed(1) + '" r="6" fill="#efe9dc" stroke="' + OUT + '" stroke-width="2"/>';
+  s += '<circle cx="' + P.hd[0].toFixed(1) + '" cy="' + P.hd[1].toFixed(1) + '" r="11" fill="#efe9dc" stroke="' + OUT + '" stroke-width="3"/>';
   var el = $('#demoSvg');
   if (el) el.innerHTML = props(d.fig) + s;
 }
