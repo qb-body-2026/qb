@@ -625,8 +625,9 @@ function renderToday() {
   /* 5. 취침 */
   h += '<div class="card"><h3>5. 취침 <span class="tag' + (r.bed ? '' : ' off') + '">' + (r.bed ? esc(normBed(r.bed)) : '자기 전') + '</span></h3>' +
     '<p class="hint">목표는 새벽 1시 30분 전후. 7시간 자면 아침 9시에 일어나도 됩니다.</p>' +
-    '<div class="bedrow"><button class="btn" data-a="bednow" style="flex:1">지금 잡니다</button>' +
-    '<input type="time" id="bedin" value="' + esc(normBed(r.bed)) + '" style="flex:1"></div></div>';
+    '<div class="bedrow"><button class="btn' + (r.bed ? ' ghost' : '') + '" data-a="bednow" style="flex:1">' + (r.bed ? '취침 ' + esc(normBed(r.bed)) + ' · 취소' : '지금 잡니다') + '</button>' +
+    '<input type="time" id="bedin" value="' + esc(normBed(r.bed)) + '" style="flex:1"></div>' +
+    (r.bed ? '<p class="small muted" style="margin-top:8px">잘못 눌렀으면 버튼을 한 번 더 누르면 취소돼요.</p>' : '') + '</div>';
 
   /* 메모 */
   h += '<div class="card"><h3>한 줄 메모</h3><div style="margin-top:10px"><input type="text" id="memo" maxlength="100" placeholder="오늘 느낀 점 (선택)" value="' + esc(r.memo) + '"></div></div>';
@@ -938,8 +939,8 @@ document.addEventListener('click', function (e) {
     var k2 = el.getAttribute('data-k'); var o2 = {}; o2[k2] = Math.max(0, (Number(r[k2]) || 0) - 1); change(o2);
   }
   else if (a === 'protein') change({ protein: !r.protein });
-  else if (a === 'mood') change({ mood: Number(el.getAttribute('data-v')) });
-  else if (a === 'bednow') change({ bed: nowHHMM() });
+  else if (a === 'mood') { var mv = Number(el.getAttribute('data-v')); change({ mood: r.mood === mv ? '' : mv }); }
+  else if (a === 'bednow') { if (r.bed) { change({ bed: '' }); toast('취침 기록을 취소했어요'); } else change({ bed: nowHHMM() }); }
   else if (a === 'savebody') saveBody();
 });
 document.addEventListener('change', function (e) {
