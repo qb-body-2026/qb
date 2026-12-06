@@ -77,6 +77,25 @@ body.kb .tabbar{display:none}
 .sheet h3{font-size:16px;margin-bottom:6px}.sheet .cite{font-size:13px;color:var(--sub);line-height:1.5;margin-bottom:10px}
 .sheet .why{font-size:14px;line-height:1.6;background:var(--card2);border-radius:14px;padding:12px;margin-bottom:8px}
 .lv{font-weight:800;color:var(--sage)}
+@keyframes fall{0%{transform:translateY(-10vh) rotate(0);opacity:1}100%{transform:translateY(105vh) rotate(540deg);opacity:.9}}
+.cf{position:fixed;top:0;font-size:22px;z-index:40;pointer-events:none;animation:fall 2.4s ease-in forwards}
+@keyframes pop{0%{transform:scale(.7);opacity:0}100%{transform:scale(1);opacity:1}}
+.cel{text-align:center;animation:pop .35s ease-out}.cel .em{font-size:56px}.cel h3{font-size:22px;margin:6px 0}
+.lvl{display:flex;align-items:center;gap:14px}
+.lvl .bd{width:60px;height:60px;border-radius:18px;background:var(--rose);color:#17161a;display:flex;align-items:center;justify-content:center;font-family:var(--disp);font-style:italic;font-size:34px;font-weight:900;flex:none}
+.bar{height:9px;background:var(--card2);border-radius:99px;overflow:hidden;margin-top:8px}.bar>i{display:block;height:100%;background:var(--rose);border-radius:99px;transition:width .5s}
+.two{}
+.bgs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.bg{background:var(--card2);border-radius:14px;padding:12px 6px;text-align:center;font-size:12px;line-height:1.35}.bg .e{font-size:28px;display:block;margin-bottom:4px}.bg.off{opacity:.38;filter:grayscale(1)}
+.big2{width:100%;display:flex;align-items:center;gap:12px;background:var(--rose);color:#17161a;border-radius:20px;padding:16px;margin-bottom:12px;text-align:left}
+.big2 .t1{font-size:12px;font-weight:700;opacity:.7}.big2 .t2{font-size:19px;font-weight:900;margin-top:2px}.big2 .go{margin-left:auto;font-size:26px;font-weight:900}
+.big2.done{background:var(--card);color:var(--text);border:1px solid var(--line)}
+.tmr{font-family:var(--disp);font-style:italic;font-size:96px;font-weight:900;text-align:center;line-height:1;margin:10px 0}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.mrow{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.mrow svg{flex:none;animation:bob 2.4s ease-in-out infinite}
+.bub{position:relative;flex:1;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;font-size:14.5px;line-height:1.5}
+.bub:before{content:"";position:absolute;left:-7px;top:26px;width:12px;height:12px;background:var(--card);border-left:1px solid var(--line);border-bottom:1px solid var(--line);transform:rotate(45deg)}
 table.m{width:100%;border-collapse:collapse;font-size:13px}table.m td,table.m th{padding:7px 4px;border-top:1px solid var(--line);text-align:left}table.m th{color:var(--sub);font-weight:600;border-top:0}
 </style>
 </head>
@@ -179,9 +198,81 @@ var LV=['','●○○ 약함·일반 권고','●●○ 중간','●●● 강�
 var sheet=null;
 function ev(id){var r=REF[id];return '<span class="ev" data-a="ref" data-v="'+id+'">근거 '+'●●●'.slice(0,r.lv)+'</span>'}
 function sheetHtml(){
+  if(tm!==null){var m=Math.floor(tm/60),sc=tm%60;return '<div class="sheetbg"><div class="sheet cel"><div class="em">⏱️</div><h3>딱 2분만 해요</h3><p class="cite">스쿼트 10개 + 어깨 크게 돌리기 10번.<br>끝까지 못 해도 괜찮아요. 시작한 게 이미 이겼어요.</p><div class="tmr" id="tmv">'+m+':'+(sc<10?'0':'')+sc+'</div><button class="btn ghost full" data-a="tmstop">그만할래요</button></div></div>'}
+  if(celeb){return '<div class="sheetbg" data-a="celclose"><div class="sheet cel" data-a="keep"><div class="em">'+celeb.e+'</div><h3>'+celeb.t+'</h3><p class="cite">'+celeb.d+'</p><button class="btn full" data-a="celclose">좋아요</button></div></div>'}
   if(!sheet)return '';var r=REF[sheet];
   return '<div class="sheetbg" data-a="close"><div class="sheet" data-a="keep"><h3>'+r.t+'</h3><div class="cite">'+r.c+'<br><span class="lv">'+LV[r.lv]+'</span></div><div class="why"><b>이 앱이 이렇게 하는 이유</b><br>'+r.w+'</div><div class="why" style="background:var(--rose2)"><b>한계·주의</b><br>'+r.n+'</div><button class="btn full" data-a="close">닫기</button></div></div>';
 }
+/* 동기부여 */
+function mascot(sc,lv){
+  var eyes=sc===0?'<path d="M34 52q5 4 10 0M56 52q5 4 10 0" stroke="#3a3a43" stroke-width="3" fill="none" stroke-linecap="round"/>':
+           sc>=4?'<path d="M34 54q5-8 10 0M56 54q5-8 10 0" stroke="#3a3a43" stroke-width="3.2" fill="none" stroke-linecap="round"/>':
+           '<circle cx="39" cy="52" r="4.2" fill="#3a3a43"/><circle cx="61" cy="52" r="4.2" fill="#3a3a43"/><circle cx="40.4" cy="50.6" r="1.4" fill="#fff"/><circle cx="62.4" cy="50.6" r="1.4" fill="#fff"/>';
+  var mouth=sc>=4?'<path d="M45 61q5 6 10 0" stroke="#3a3a43" stroke-width="2.6" fill="#e58a98" stroke-linecap="round"/>':sc===0?'<path d="M47 63h6" stroke="#3a3a43" stroke-width="2.6" stroke-linecap="round"/>':'<path d="M46 61q4 4 8 0" stroke="#3a3a43" stroke-width="2.6" fill="none" stroke-linecap="round"/>';
+  var acc='';
+  if(lv>=3)acc+='<path d="M50 30l-9-6 3 9zM50 30l9-6-3 9z" fill="#e58a98"/><circle cx="50" cy="30" r="3.2" fill="#c96f80"/>';
+  if(lv>=7)acc+='<path d="M36 22l5-9 5 6 4-8 4 8 5-6 5 9z" fill="#f2c94c" stroke="#d9a92b" stroke-width="1.5" stroke-linejoin="round"/>';
+  var sp=sc>=7?'<text x="10" y="24" font-size="14">✨</text><text x="78" y="30" font-size="12">✨</text>':'';
+  return '<svg width="92" height="92" viewBox="0 0 100 100"><ellipse cx="34" cy="22" rx="9" ry="22" fill="#f3eef8"/><ellipse cx="34" cy="24" rx="4.5" ry="15" fill="#f0c9d4"/><ellipse cx="66" cy="22" rx="9" ry="22" fill="#f3eef8"/><ellipse cx="66" cy="24" rx="4.5" ry="15" fill="#f0c9d4"/><ellipse cx="50" cy="62" rx="36" ry="32" fill="#f3eef8"/><ellipse cx="28" cy="62" rx="6" ry="4" fill="#f0b6c4" opacity=".8"/><ellipse cx="72" cy="62" rx="6" ry="4" fill="#f0b6c4" opacity=".8"/>'+eyes+mouth+acc+sp+'</svg>';
+}
+var LVN=['새싹','시작','꾸준','단단','탄탄','라인','빛','반짝','주인공','레전드'];
+function good(k){var d=S.days[k];return !!d&&(score(k)>=4||!!d.two)}
+function xpOf(){var x=0;Object.keys(S.days).forEach(function(k){var d=S.days[k],sc=score(k);x+=sc*10+(sc===7?20:0)+(d.two?10:0)+(d.wt?5:0)+(d.med?0:0)});x+=Object.keys(S.waist).length*10;return x}
+function lvOf(x){var l=Math.floor(Math.sqrt(x/40))+1;return {l:l,from:40*(l-1)*(l-1),to:40*l*l}}
+function streak(){
+  var n=0,d=new Date(),skips=0,sinceSkip=99;
+  if(!good(ymd(d)))d=addDays(d,-1);
+  for(var i=0;i<400;i++){
+    if(good(ymd(d))){n++;sinceSkip++}
+    else{ if(sinceSkip>=6&&n>0){sinceSkip=0}else break }
+    d=addDays(d,-1);
+  }
+  return n;
+}
+function totals(){var g=0,w=0;Object.keys(S.days).forEach(function(k){if(good(k))g++;if(S.days[k].c&&S.days[k].c.work)w++});return {g:g,w:w,wt:wtSeries().length,wa:Object.keys(S.waist).length}}
+var BADGES=[
+ ['b1','🌱','첫 체크',function(t){return t.g>=1}],
+ ['b3','🔥','3일 연속',function(t,st){return st>=3}],
+ ['b7','⭐','7일 연속',function(t,st){return st>=7}],
+ ['b14','🌟','14일 연속',function(t,st){return st>=14}],
+ ['b30','🏅','30일 연속',function(t,st){return st>=30}],
+ ['w10','💪','운동 10회',function(t){return t.w>=10}],
+ ['w30','🏋️','운동 30회',function(t){return t.w>=30}],
+ ['g30','📆','성공 30일',function(t){return t.g>=30}],
+ ['g100','👑','성공 100일',function(t){return t.g>=100}],
+ ['wt4','📈','몸무게 4번 기록',function(t){return t.wt>=4}],
+ ['wa1','📏','허리둘레 첫 기록',function(t){return t.wa>=1}]
+];
+function badgeCheck(){
+  if(!S.b)S.b={};var t=totals(),st=streak(),fresh=[];
+  BADGES.forEach(function(b){if(!S.b[b[0]]&&b[3](t,st)){S.b[b[0]]=ymd(new Date());fresh.push(b)}});
+  return fresh;
+}
+var MSG0=['같이 해요! 오늘은 하나만 해도 이긴 거예요. 🐰','몽이는 오늘도 기다렸어요. 가장 쉬운 것부터요!','오늘은 하나만 해도 이긴 거예요.','시작이 제일 어려워요. 가장 쉬운 것 하나만요.','어제는 어제고, 오늘은 새 판이에요.','딱 2분이면 오늘도 이어져요.','작은 한 번이 쌓여서 몸이 바뀌어요.'];
+var MSG1=['우와, 시작했네요! 몽이가 박수 쳐요 👏','좋아요, 시동 걸렸어요! 하나만 더 하면 오늘은 성공이에요.','벌써 시작했네요. 이 느낌 그대로 하나만 더!','이미 반은 왔어요. 조금만 더요.'];
+var MSG2=['오늘 성공! 몽이가 좋아서 폴짝폴짝 뛰어요 🐰','오늘 성공! 이미 충분히 잘했어요. 나머지는 보너스예요.','대단해요. 이렇게 쌓이면 1년 뒤가 달라져요.','오늘의 나, 칭찬해 주세요.'];
+var MSG3=['전부 다 했어요! 몽이가 반짝반짝해요 ✨','오늘은 완벽해요! 내일은 편하게 가도 돼요.','7개 전부! 이런 날이 모여 몸을 바꿔요.'];
+function pick(a){var d=new Date();return a[(d.getFullYear()*372+d.getMonth()*31+d.getDate())%a.length]}
+var celeb=null,tm=null,tmI=null;
+function boom(){var em=['✨','🌿','⭐','🌸','💫'];for(var i=0;i<26;i++){(function(i){var e=document.createElement('span');e.className='cf';e.textContent=em[i%em.length];e.style.left=(Math.random()*95)+'vw';e.style.animationDelay=(Math.random()*.6)+'s';document.body.appendChild(e);setTimeout(function(){e.remove()},3200)})(i)}}
+function commit(prevXp,k){
+  var fresh=badgeCheck();save();
+  var d=S.days[k]||{},sc=score(k),ev2=null;
+  var lv0=lvOf(prevXp).l,lv1=lvOf(xpOf()).l;
+  if(fresh.length){ev2={e:fresh[0][1],t:'새 배지! '+fresh[0][2],d:'이어가면 다음 배지도 금방이에요.'}}
+  else if(lv1>lv0){ev2={e:'🎉',t:'레벨 '+lv1+' — '+LVN[Math.min(lv1-1,9)],d:'꾸준함이 쌓여서 올라갔어요.'}}
+  else if(sc>=4&&!d.cel4){d.cel4=true;save();ev2={e:'✨',t:'오늘 성공!',d:pick(MSG2)}}
+  if(sc===7&&!d.cel7){d.cel7=true;save();boom()}
+  render();
+  if(ev2){celeb=ev2;boom();render()}
+}
+function startTimer(){
+  tm=120;celeb=null;render();
+  clearInterval(tmI);
+  tmI=setInterval(function(){tm--;var el=document.getElementById('tmv');if(el){var m=Math.floor(tm/60),sc=tm%60;el.textContent=m+':'+(sc<10?'0':'')+sc}
+    if(tm<=0){clearInterval(tmI);tm=null;var k=ymd(new Date()),px=xpOf();day(k).two=true;commit(px,k);if(!celeb){celeb={e:'🎯',t:'2분 해냈어요!',d:'오늘 연속 기록이 이어졌어요. 이게 제일 중요한 한 번이에요.'};boom();render()}}},1000);
+}
+function stopTimer(){clearInterval(tmI);tm=null;render()}
 /* 렌더 */
 function render(){
   var app=$('#app');
@@ -203,7 +294,6 @@ function tabbar(){
   return '<div class="tabbar">'+T.map(function(t){return '<button data-a="tab" data-v="'+t[0]+'" class="'+(tab===t[0]?'on':'')+'"><span class="i">'+t[1]+'</span>'+t[2]+'</button>'}).join('')+'</div>';
 }
 function ring(p){var r=50,c=2*Math.PI*r;return '<svg width="116" height="116" viewBox="0 0 120 120"><circle cx="60" cy="60" r="'+r+'" fill="none" stroke="#2a2a31" stroke-width="11"/><circle cx="60" cy="60" r="'+r+'" fill="none" stroke="#a891d4" stroke-width="11" stroke-linecap="round" stroke-dasharray="'+c+'" stroke-dashoffset="'+(c*(1-p))+'"/></svg>'}
-function streak(){var n=0,d=new Date();if(score(ymd(d))<4)d=addDays(d,-1);while(score(ymd(d))>=4){n++;d=addDays(d,-1)}return n}
 function weekDone(){var d=new Date(),sun=addDays(d,-d.getDay()),n=0;for(var i=0;i<7;i++){if(score(ymd(addDays(sun,i)))>=4)n++}return n}
 function msgFor(sc,st){
   if(sc===0)return st>0?'오늘도 하나만 먼저 체크해 볼까요? 가장 쉬운 것부터요. 🌿':'하루를 시작해 볼까요? 가장 쉬운 것 하나부터 체크해요.';
@@ -214,11 +304,15 @@ function msgFor(sc,st){
 function viewToday(){
   var k=ymd(new Date()),d=day(k),sc=score(k),c=calc(),pl=todayPlan(new Date());
   var s='<div class="hero"><div class="ringbox">'+ring(sc/7)+'<div class="c"><div class="n">'+sc+'/7</div><div class="l">오늘 체크</div></div></div><div class="stats">'+
-   '<div class="stat r"><div class="v">'+streak()+'일</div><div class="k">연속 성공</div></div>'+
+   '<div class="stat r"><div class="v">'+streak()+'일</div><div class="k">연속 성공 🔥</div></div>'+
    '<div class="stat g"><div class="v">'+weekDone()+'/7</div><div class="k">이번 주 성공일</div></div>'+
    '<div class="stat"><div class="v">'+(c?c.kcal:'-')+'</div><div class="k">하루 칼로리 목표</div></div>'+
    '<div class="stat"><div class="v">'+(c?c.prot+'g':'-')+'</div><div class="k">단백질 목표</div></div></div></div>';
-  s+='<div class="msg">'+msgFor(sc,streak())+'</div>';
+  var lv=lvOf(xpOf()),dn=Math.max(1,Math.floor((new Date()-startDate())/864e5)+1);
+  s+='<div class="card"><div class="lvl"><div class="bd">'+lv.l+'</div><div style="flex:1"><b>'+LVN[Math.min(lv.l-1,9)]+'</b> <span class="muted small">· 1년 중 '+Math.min(dn,365)+'일째</span><div class="bar"><i style="width:'+Math.round((xpOf()-lv.from)/(lv.to-lv.from)*100)+'%"></i></div><div class="small muted" style="margin-top:4px">다음 레벨까지 '+(lv.to-xpOf())+'점</div></div></div></div>';
+  s+='<div class="mrow">'+mascot(sc,lv.l)+'<div class="bub"><b class="small" style="color:var(--rose)">몽이</b><br>'+(sc===0?pick(MSG0):sc<4?pick(MSG1):sc<7?pick(MSG2):pick(MSG3))+(S.p.why?'<br><span class="muted small">내 이유: '+esc(S.p.why)+'</span>':'')+'</div></div>';
+  var two=d.two;
+  s+='<button class="big2'+((two||sc>=4)?' done':'')+'" data-a="two"><div><div class="t1">'+((two||sc>=4)?'오늘 이미 성공했어요':'오늘 하나만 한다면')+'</div><div class="t2">'+((two||sc>=4)?'한 번 더 해도 좋아요 · 딱 2분':'⏱️ 딱 2분만 시작하기')+'</div></div><div class="go">›</div></button>';
   s+='<div class="card"><h3>오늘의 운동 <span class="tag'+(pl.work?'':' s')+'">'+(pl.work?EX[pl.k].n.split(' · ')[0]:'쉬는 날')+'</span></h3><p class="hint">'+(pl.work?EX[pl.k].n+' · 약 30분. 운동 탭에서 동작을 확인해요.':'오늘은 쉬는 날. 가볍게 걷기만 해도 충분해요.')+'</p>';
   CH.forEach(function(c2){var on=d.c&&d.c[c2[0]];s+='<button class="chk'+(on?' on':'')+'" data-a="chk" data-v="'+c2[0]+'"><span class="box">'+(on?'✓':'')+'</span><span><b>'+c2[1]+'</b><small>'+c2[2]+'</small></span></button>'});
   s+='</div>';
@@ -283,6 +377,8 @@ function viewLog(){
     s+='<div class="card"><h3>변화 <span class="tag s">'+(last-first<=0?'':'+')+(last-first).toFixed(1)+'kg</span></h3>'+chart(ser,c)+'<p class="hint" style="margin-top:8px">시작 '+first+'kg → 최근 '+last+'kg'+(c?' · 목표 '+c.goal.toFixed(1)+'kg':'')+'</p></div>';
   }
   var wk=Object.keys(S.waist).sort();
+  var bs='<div class="card"><h3>배지 <span class="tag s">'+Object.keys(S.b||{}).length+'/'+BADGES.length+'</span></h3><div class="bgs">'+BADGES.map(function(b){var on=S.b&&S.b[b[0]];return '<div class="bg'+(on?'':' off')+'"><span class="e">'+b[1]+'</span>'+b[2]+'</div>'}).join('')+'</div></div>';
+  s+=bs;
   s+='<div class="card"><h3>허리둘레 (월 1회)</h3><p class="hint">배꼽 위치에서 숨을 내쉰 상태로 재요. 체중보다 변화가 정직해요.</p><div class="row"><input type="number" inputmode="decimal" step="0.1" id="wa" placeholder="cm"><button class="btn" data-a="savewa" style="flex:none">저장</button></div>';
   if(wk.length){s+='<table class="m" style="margin-top:10px">'+wk.slice(-6).reverse().map(function(x){return '<tr><th>'+x+'</th><td>'+S.waist[x]+' cm</td></tr>'}).join('')+'</table>'}
   s+='</div>';
@@ -307,6 +403,7 @@ function setupView(first){
   '<div class="two"><div><label class="f">키 (cm)</label><input id="p_h" type="number" inputmode="decimal" value="'+p.h+'"></div><div><label class="f">나이</label><input id="p_age" type="number" inputmode="numeric" value="'+p.age+'"></div></div>'+
   '<div class="two"><div><label class="f">현재 체중 (kg)</label><input id="p_w" type="number" inputmode="decimal" step="0.1" value="'+p.w+'"></div><div><label class="f">목표 체중 (kg)</label><input id="p_goal" type="number" inputmode="decimal" step="0.1" value="'+p.goal+'"></div></div>'+
   '<label class="f">평소 활동량</label><select id="p_act"><option value="1.2"'+(p.act==1.2?' selected':'')+'>거의 앉아서 지내요</option><option value="1.3"'+(p.act==1.3?' selected':'')+'>가볍게 움직여요</option><option value="1.4"'+(p.act==1.4?' selected':'')+'>꽤 많이 움직여요</option></select>'+
+  '<label class="f">내가 시작한 이유 (선택, 한 줄)</label><input id="p_why" type="text" placeholder="예: 가볍고 건강하게 오래 살고 싶어서" value="'+esc(p.why||'')+'">'+
   '<label class="f">갑상선</label><select id="p_thy"><option value="0"'+(!p.thy?' selected':'')+'>해당 없음</option><option value="1"'+(p.thy?' selected':'')+'>갑상선 수술/이상이 있어요 (약 복용 포함)</option></select>'+
   '<label class="f">시작일</label><input id="p_start" type="text" value="'+p.start+'" placeholder="2026-12-07">'+
   '<button class="btn full" data-a="savep" style="margin-top:14px">저장</button></div>';
@@ -327,14 +424,17 @@ document.addEventListener('click',function(e){
   else if(a==='sub'){sub=v;render()}
   else if(a==='fs'){fsI=(fsI+1)%4;try{localStorage.setItem('lite_fs',fsI)}catch(x){}applyFs();render()}
   else if(a==='med'){var dm=day(ymd(new Date()));dm.med=!dm.med;save();render()}
-  else if(a==='chk'){var d=day(ymd(new Date()));d.c[v]=!d.c[v];save();render()}
-  else if(a==='savewt'){var w=num('wt');if(!(w>20&&w<300)){toast('몸무게를 확인해 주세요');return}day(ymd(new Date())).wt=w;save();render();toast('저장했어요')}
-  else if(a==='savewa'){var wa=num('wa');if(!(wa>30&&wa<200)){toast('허리둘레를 확인해 주세요');return}S.waist[ymd(new Date())]=wa;save();render();toast('저장했어요')}
+  else if(a==='chk'){var kk=ymd(new Date()),px=xpOf(),d=day(kk);d.c[v]=!d.c[v];commit(px,kk)}
+  else if(a==='two'){startTimer()}
+  else if(a==='tmstop'){stopTimer()}
+  else if(a==='celclose'){celeb=null;render()}
+  else if(a==='savewt'){var w=num('wt');if(!(w>20&&w<300)){toast('몸무게를 확인해 주세요');return}var kw=ymd(new Date()),px2=xpOf();day(kw).wt=w;commit(px2,kw);toast('저장했어요')}
+  else if(a==='savewa'){var wa=num('wa');if(!(wa>30&&wa<200)){toast('허리둘레를 확인해 주세요');return}var px3=xpOf();S.waist[ymd(new Date())]=wa;commit(px3,ymd(new Date()));toast('저장했어요')}
   else if(a==='savep'){
     var h=num('p_h'),w2=num('p_w'),g=num('p_goal'),ag=num('p_age'),st=($('#p_start').value||'').trim();
     if(!(h>120&&h<220)||!(w2>30&&w2<250)||!(g>30&&g<250)||!(ag>14&&ag<100)){toast('숫자를 다시 확인해 주세요');return}
     if(!/^\d{4}-\d{2}-\d{2}$/.test(st))st=ymd(new Date());
-    S.p={name:$('#p_name').value.trim(),h:h,w:w2,goal:g,age:ag,act:parseFloat($('#p_act').value),thy:$('#p_thy').value==='1',start:st};
+    S.p={name:$('#p_name').value.trim(),h:h,w:w2,goal:g,age:ag,act:parseFloat($('#p_act').value),thy:$('#p_thy').value==='1',why:$('#p_why').value.trim(),start:st};
     save();tab='today';render();toast('저장했어요');
   }
   else if(a==='exp'){var t=JSON.stringify(S);if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){toast('복사했어요. 메모에 붙여 두세요')},function(){prompt('복사하세요',t)});else prompt('복사하세요',t)}
