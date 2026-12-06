@@ -178,6 +178,17 @@ svg.chart{width:100%;height:auto;display:block}
 .modal .box .nm{font-size:38px;font-weight:900;letter-spacing:-.04em;margin:8px 0 6px}
 .timer{font-family:var(--disp);font-style:italic;font-size:110px;font-weight:900;letter-spacing:-.01em;color:var(--volt);margin:12px 0;font-variant-numeric:tabular-nums}
 #fx{position:fixed;inset:0;pointer-events:none;z-index:50}
+.demo{margin-left:8px;min-height:44px;padding:0 12px;border-radius:999px;background:var(--card2);border:1px solid var(--line);color:var(--volt);font-size:12px;font-weight:800;white-space:nowrap}
+.exh{align-items:center}
+.exh .nm2{display:flex;align-items:center;min-width:0}
+.dm{padding:20px 16px;max-height:92vh;overflow:auto}
+.dm .ttl{font-size:20px;font-weight:900;margin-bottom:8px}
+.dm svg{width:100%;height:auto;background:var(--card2);border-radius:18px;border:1px solid var(--line)}
+.dm .vars{display:flex;gap:8px;margin:12px 0}
+.dm .vars button{flex:1;min-height:44px;border-radius:14px;background:var(--card2);border:1px solid var(--line);font-size:13px;font-weight:800;color:var(--sub)}
+.dm .vars button.on{background:var(--volt);color:var(--ink);border-color:var(--volt)}
+.dm ul{text-align:left;margin:6px 0 0;padding-left:18px;font-size:14px;line-height:1.55;color:var(--text)}
+.dm .warn{font-size:12px;color:var(--sub);margin-top:10px}
 .empty{text-align:center;padding:40px 12px;color:var(--sub);line-height:1.6}
 body.kb .tabbar{display:none}
 body.kb{padding-bottom:24px}
@@ -587,7 +598,7 @@ function renderToday() {
       var v = Number(r[e.k]) || 0;
       var prevB = bestBefore(e.k, i);
       var isNB = v > 0 && prevB > 0 && v > prevB;
-      h += '<div class="ex"><div class="exh"><b>' + e.n + (isNB ? '<span class="newbest">NEW BEST</span>' : '') + '</b>' +
+      h += '<div class="ex"><div class="exh"><span class="nm2"><b>' + e.n + (isNB ? '<span class="newbest">NEW BEST</span>' : '') + '</b><button class="demo" data-a="demo" data-v="' + e.k + '">동작 보기</button></span>' +
         '<small>지난번 ' + prevVal(e.k, i) + ' · 최고 ' + Math.max(prevB, v) + '</small></div>' +
         '<div class="exr"><button class="sb" data-a="dec" data-k="' + e.k + '">−</button>' +
         '<div class="num' + (isNB ? ' pr' : '') + '">' + v + '</div>' +
@@ -749,6 +760,97 @@ function render() {
   window.scrollTo(0, scroll);
 }
 
+
+/* ---------- 동작 보기 (움직이는 그림) ---------- */
+var DEMOS = {
+  push: [
+    { n: '팔굽혀펴기', fig: 'push', loop: [[0,1,1.4],[1,1,.3],[1,0,1.2],[0,0,.4]],
+      A: { sh:[160,72],el:[161,100],wr:[162,126],hd:[177,62],hip:[95,98],kn:[62,111],an:[30,124] },
+      B: { sh:[152,108],el:[128,114],wr:[162,126],hd:[168,98],hip:[95,117],kn:[62,121],an:[30,126] },
+      tips: ['머리부터 발끝까지 일직선 유지', '팔꿈치는 몸에서 45도쯤 벌리기', '가슴이 바닥 가까이 갈 때까지 내려가기'] },
+    { n: '발 올린 팔굽혀펴기', fig: 'push2', loop: [[0,1,1.4],[1,1,.3],[1,0,1.2],[0,0,.4]],
+      A: { sh:[160,80],el:[161,103],wr:[162,126],hd:[177,70],hip:[96,70],kn:[62,65],an:[30,60] },
+      B: { sh:[152,112],el:[128,116],wr:[162,126],hd:[168,102],hip:[94,84],kn:[62,72],an:[30,60] },
+      tips: ['발을 의자 위에 올려 어깨 쪽 부하를 키우기', '허리가 꺼지지 않게 배에 힘 주기', '너무 힘들면 기본 팔굽혀펴기로 돌아가기'] }
+  ],
+  squat: [
+    { n: '스쿼트', fig: 'squat', loop: [[0,1,1.5],[1,1,.3],[1,0,1.2],[0,0,.4]],
+      A: { sh:[108,36],el:[122,46],wr:[138,40],hd:[110,20],hip:[108,68],kn:[112,98],an:[110,128] },
+      B: { sh:[116,76],el:[132,82],wr:[148,76],hd:[122,60],hip:[94,108],kn:[134,100],an:[110,128] },
+      tips: ['발은 어깨너비, 발끝은 살짝 바깥쪽', '무릎은 발끝과 같은 방향으로', '뒤꿈치로 바닥을 밀며 올라오기'] },
+    { n: '불가리안 스플릿 스쿼트', fig: 'bulg', loop: [[0,1,1.6],[1,1,.3],[1,0,1.3],[0,0,.4]],
+      A: { sh:[104,32],el:[118,42],wr:[132,38],hd:[106,16],hip:[102,68],kn:[138,94],an:[140,128],kn2:[74,98],an2:[46,98] },
+      B: { sh:[104,66],el:[118,76],wr:[132,72],hd:[106,50],hip:[100,102],kn:[138,102],an:[140,128],kn2:[76,118],an2:[46,98] },
+      tips: ['의자에서 한 걸음쯤 떨어져 뒤발 발등 올리기', '앞 무릎이 발끝 방향을 따라가게', '앞발 뒤꿈치로 밀며 올라오고, 반대쪽도 같은 횟수'] }
+  ],
+  pull: [
+    { n: '턱걸이', fig: 'pull', loop: [[0,1,1.4],[1,1,.4],[1,0,1.5],[0,0,.4]],
+      A: { sh:[120,56],el:[120,38],wr:[120,20],hd:[120,44],hip:[120,92],kn:[122,114],an:[116,134] },
+      B: { sh:[120,34],el:[104,30],wr:[120,20],hd:[120,17],hip:[120,70],kn:[122,92],an:[116,112] },
+      tips: ['어깨를 아래로 당긴 채 시작', '가슴을 바에 가져간다는 느낌으로', '내려올 때도 천천히'] },
+    { n: '턱걸이 네거티브', fig: 'pull', loop: [[0,1,.7],[1,1,.6],[1,0,4],[0,0,.5]],
+      A: { sh:[120,56],el:[120,38],wr:[120,20],hd:[120,44],hip:[120,92],kn:[122,114],an:[116,134] },
+      B: { sh:[120,34],el:[104,30],wr:[120,20],hd:[120,17],hip:[120,70],kn:[122,92],an:[116,112] },
+      tips: ['의자나 점프로 턱이 바 위에 간 자세에서 시작', '3~5초 걸려 천천히 내려오기', '팔을 끝까지 편 뒤 다시 올라가서 반복'] }
+  ]
+};
+var SEGS = {
+  push: [['sh','el'],['el','wr'],['sh','hip'],['hip','kn'],['kn','an'],['sh','hd']],
+  push2: [['sh','el'],['el','wr'],['sh','hip'],['hip','kn'],['kn','an'],['sh','hd']],
+  squat: [['sh','el'],['el','wr'],['sh','hip'],['hip','kn'],['kn','an'],['sh','hd']],
+  bulg: [['sh','el'],['el','wr'],['sh','hip'],['hip','kn'],['kn','an'],['hip','kn2'],['kn2','an2'],['sh','hd']],
+  pull: [['sh','el'],['el','wr'],['sh','hip'],['hip','kn'],['kn','an'],['sh','hd']]
+};
+var demoRaf = null, demoOn = false;
+function ease(t) { return t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+function props(fig) {
+  var g = '<line x1="10" y1="132" x2="230" y2="132" stroke="#333a48" stroke-width="3"/>';
+  if (fig === 'pull') g += '<line x1="70" y1="20" x2="170" y2="20" stroke="#efe9dc" stroke-width="5" stroke-linecap="round"/><line x1="70" y1="20" x2="70" y2="132" stroke="#333a48" stroke-width="3"/><line x1="170" y1="20" x2="170" y2="132" stroke="#333a48" stroke-width="3"/>';
+  if (fig === 'push2') g += '<rect x="8" y="64" width="34" height="68" rx="4" fill="#252b37" stroke="#333a48"/>';
+  if (fig === 'bulg') g += '<rect x="26" y="100" width="40" height="32" rx="4" fill="#252b37" stroke="#333a48"/>';
+  return g;
+}
+function drawDemo(d, p) {
+  var P = {}, k;
+  for (k in d.A) P[k] = [d.A[k][0] + (d.B[k][0] - d.A[k][0]) * p, d.A[k][1] + (d.B[k][1] - d.A[k][1]) * p];
+  var s = '';
+  SEGS[d.fig].forEach(function (sg) {
+    s += '<line x1="' + P[sg[0]][0].toFixed(1) + '" y1="' + P[sg[0]][1].toFixed(1) + '" x2="' + P[sg[1]][0].toFixed(1) + '" y2="' + P[sg[1]][1].toFixed(1) + '" stroke="#c9a66b" stroke-width="7" stroke-linecap="round"/>';
+  });
+  s += '<circle cx="' + P.hd[0].toFixed(1) + '" cy="' + P.hd[1].toFixed(1) + '" r="10" fill="#efe9dc"/>';
+  var el = $('#demoSvg');
+  if (el) el.innerHTML = props(d.fig) + s;
+}
+function runDemo(d) {
+  cancelAnimationFrame(demoRaf);
+  var t0 = performance.now(), total = d.loop.reduce(function (a, s) { return a + s[2]; }, 0);
+  (function step(now) {
+    if (!demoOn) return;
+    var t = ((now - t0) / 1000) % total, acc = 0, p = 0;
+    for (var i = 0; i < d.loop.length; i++) {
+      var sg = d.loop[i];
+      if (t < acc + sg[2]) { p = sg[0] + (sg[1] - sg[0]) * ease((t - acc) / sg[2]); break; }
+      acc += sg[2];
+    }
+    drawDemo(d, p);
+    demoRaf = requestAnimationFrame(step);
+  })(t0);
+}
+function showDemo(key, vi) {
+  var d = DEMOS[key][vi || 0], m = $('#modal');
+  var vars = DEMOS[key].map(function (v, i) {
+    return '<button class="' + (i === (vi || 0) ? 'on' : '') + '" data-a="demoVar" data-k="' + key + '" data-v="' + i + '">' + esc(v.n) + '</button>';
+  }).join('');
+  m.innerHTML = '<div class="box dm"><div class="ttl">' + esc(d.n) + '</div>' +
+    '<svg id="demoSvg" viewBox="0 0 240 150"></svg><div class="vars">' + vars + '</div>' +
+    '<ul>' + d.tips.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' +
+    '<p class="warn">아프거나 어지러우면 바로 멈추세요.</p>' +
+    '<button class="btn full" data-a="closeModal" style="margin-top:14px">닫기</button></div>';
+  m.classList.remove('hidden');
+  demoOn = true;
+  runDemo(d);
+}
+
 /* ---------- 3분 타이머 ---------- */
 var tmr = null;
 function startTimer() {
@@ -785,7 +887,9 @@ document.addEventListener('click', function (e) {
   var a = el.getAttribute('data-a');
   var i = D ? idxOf(viewDate) : 0;
   var r = rec[i] || {};
-  if (a === 'closeModal') { $('#modal').classList.add('hidden'); }
+  if (a === 'closeModal') { demoOn = false; $('#modal').classList.add('hidden'); }
+  else if (a === 'demo') showDemo(el.getAttribute('data-v'), 0);
+  else if (a === 'demoVar') showDemo(el.getAttribute('data-k'), Number(el.getAttribute('data-v')));
   else if (a === 'timer') startTimer();
   else if (a === 'stopTimer') { clearInterval(tmr); $('#modal').classList.add('hidden'); }
   else if (a === 'timerDone') { $('#modal').classList.add('hidden'); window.scrollTo(0, 400); }
