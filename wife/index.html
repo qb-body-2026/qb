@@ -30,6 +30,7 @@ h1,h2,h3,p{margin:0}.muted{color:var(--sub)}.small{font-size:12px}
 .fs{flex:none;min-height:44px;padding:0 14px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:13px;color:var(--sub)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;margin-bottom:12px}
 .card h3{font-size:15px;font-weight:800;display:flex;justify-content:space-between;align-items:center}
+.hint{font-size:12px;color:var(--sub);line-height:1.5}
 .card .hint{font-size:12px;color:var(--sub);margin:4px 0 12px;line-height:1.5}
 .tag{font-size:11px;font-weight:800;color:#17161a;background:var(--rose);border-radius:999px;padding:3px 9px}
 .tag.s{background:var(--sage);color:#17161a}
@@ -96,6 +97,27 @@ body.kb .tabbar{display:none}
 .mrow svg{flex:none;animation:bob 2.4s ease-in-out infinite}
 .bub{position:relative;flex:1;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;font-size:14.5px;line-height:1.5}
 .bub:before{content:"";position:absolute;left:-7px;top:26px;width:12px;height:12px;background:var(--card);border-left:1px solid var(--line);border-bottom:1px solid var(--line);transform:rotate(45deg)}
+.now{background:var(--rose);color:#17161a;border-radius:24px;padding:20px;margin-bottom:12px}
+.now .t1{font-size:12px;font-weight:800;opacity:.65;letter-spacing:.02em}.now .t2{font-size:26px;font-weight:900;letter-spacing:-.03em;margin-top:4px}.now .t3{font-size:14px;opacity:.75;margin-top:4px}
+.now.done{background:var(--card);color:var(--text);border:1px solid var(--line)}
+.nbtn{flex:1;min-height:50px;border-radius:14px;background:#17161a;color:#fff;font-weight:800;font-size:16px}
+.nbtn2{min-height:50px;padding:0 16px;border-radius:14px;background:#ffffff55;color:#17161a;font-weight:800;font-size:15px}
+.lvb{font-family:var(--disp);font-style:italic;font-weight:900;font-size:15px;background:var(--rose);color:#17161a;border-radius:8px;padding:2px 8px}
+.sv{font-family:var(--disp);font-style:italic;font-weight:900;font-size:26px;line-height:1}
+.sect{font-size:13px;font-weight:700;color:var(--sub);margin:18px 6px 8px;display:flex;justify-content:space-between}
+.list{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;margin-bottom:12px}
+.li{width:100%;display:flex;align-items:center;gap:12px;padding:13px 14px;text-align:left;border-top:1px solid var(--line)}
+.li:first-child{border-top:0}.li .box{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--sub);display:flex;align-items:center;justify-content:center;font-weight:900;color:#17161a}
+.li.on .box{background:var(--sage);border-color:var(--sage)}.li.on b{color:var(--sub);text-decoration:line-through}
+.li .lt b{font-size:15px;display:block}.li .lt small{font-size:12px;color:var(--sub)}
+.fold{border-top:1px solid var(--line)}.fold:first-child{border-top:0}
+.fh{width:100%;display:flex;align-items:center;gap:8px;padding:15px 14px;text-align:left;min-height:52px}
+.fh .ft{font-size:15px;font-weight:700}.fh .fsum{margin-left:auto;font-size:13px;color:var(--sub);max-width:45%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fh .chev{color:var(--sub);font-size:20px;transition:transform .2s}.fold.open .chev{transform:rotate(90deg)}
+.fb{padding:2px 14px 16px}
+.pill{min-height:38px;padding:0 12px;border-radius:999px;background:var(--card2);border:1px solid var(--line);font-size:13px;color:var(--text)}
+.pill.on{background:var(--rose);color:#17161a;border-color:var(--rose);font-weight:700}
+.tabbar svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 table.m{width:100%;border-collapse:collapse;font-size:13px}table.m td,table.m th{padding:7px 4px;border-top:1px solid var(--line);text-align:left}table.m th{color:var(--sub);font-weight:600;border-top:0}
 </style>
 </head>
@@ -275,7 +297,7 @@ function mascot(sc,lv){
   if(lv>=3)acc+='<path d="M50 30l-9-6 3 9zM50 30l9-6-3 9z" fill="#e58a98"/><circle cx="50" cy="30" r="3.2" fill="#c96f80"/>';
   if(lv>=7)acc+='<path d="M36 22l5-9 5 6 4-8 4 8 5-6 5 9z" fill="#f2c94c" stroke="#d9a92b" stroke-width="1.5" stroke-linejoin="round"/>';
   var sp=sc>=7?'<text x="10" y="24" font-size="14">✨</text><text x="78" y="30" font-size="12">✨</text>':'';
-  return '<svg width="92" height="92" viewBox="0 0 100 100"><ellipse cx="34" cy="22" rx="9" ry="22" fill="#f3eef8"/><ellipse cx="34" cy="24" rx="4.5" ry="15" fill="#f0c9d4"/><ellipse cx="66" cy="22" rx="9" ry="22" fill="#f3eef8"/><ellipse cx="66" cy="24" rx="4.5" ry="15" fill="#f0c9d4"/><ellipse cx="50" cy="62" rx="36" ry="32" fill="#f3eef8"/><ellipse cx="28" cy="62" rx="6" ry="4" fill="#f0b6c4" opacity=".8"/><ellipse cx="72" cy="62" rx="6" ry="4" fill="#f0b6c4" opacity=".8"/>'+eyes+mouth+acc+sp+'</svg>';
+  return '<svg width="76" height="76" viewBox="0 0 100 100"><ellipse cx="34" cy="22" rx="9" ry="22" fill="#f3eef8"/><ellipse cx="34" cy="24" rx="4.5" ry="15" fill="#f0c9d4"/><ellipse cx="66" cy="22" rx="9" ry="22" fill="#f3eef8"/><ellipse cx="66" cy="24" rx="4.5" ry="15" fill="#f0c9d4"/><ellipse cx="50" cy="62" rx="36" ry="32" fill="#f3eef8"/><ellipse cx="28" cy="62" rx="6" ry="4" fill="#f0b6c4" opacity=".8"/><ellipse cx="72" cy="62" rx="6" ry="4" fill="#f0b6c4" opacity=".8"/>'+eyes+mouth+acc+sp+'</svg>';
 }
 var LVN=['새싹','시작','꾸준','단단','탄탄','라인','빛','반짝','주인공','레전드'];
 function good(k){var d=S.days[k];return !!d&&(score(k)>=4||!!d.two)}
@@ -363,8 +385,9 @@ try{var q=localStorage.getItem('lite_fs');if(q!==null)fsI=Math.max(0,Math.min(3,
 function applyFs(){document.documentElement.style.setProperty('--z',FSV[fsI])}
 applyFs();
 function tabbar(){
-  var T=[['today','🌿','오늘'],['train','💪','운동'],['food','🥗','식단'],['log','📈','기록'],['proof','📚','근거'],['me','⚙️','내 정보']];
-  return '<div class="tabbar">'+T.map(function(t){return '<button data-a="tab" data-v="'+t[0]+'" class="'+(tab===t[0]?'on':'')+'"><span class="i">'+t[1]+'</span>'+t[2]+'</button>'}).join('')+'</div>';
+  var IC={"today": "<svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M8 12.5l2.8 2.8L16.5 9\"/></svg>", "train": "<svg viewBox=\"0 0 24 24\"><path d=\"M6.5 7v10M3.5 9.5v5M17.5 7v10M20.5 9.5v5M6.5 12h11\"/></svg>", "food": "<svg viewBox=\"0 0 24 24\"><path d=\"M3.5 11.5h17a8.5 8 0 0 1-17 0z\"/><path d=\"M9 8c0-1.6 1.6-1.6 1.6-3.2M13.4 8c0-1.6 1.6-1.6 1.6-3.2\"/></svg>", "log": "<svg viewBox=\"0 0 24 24\"><path d=\"M4 19.5h16M7 16v-4M12 16V7M17 16v-6\"/></svg>", "proof": "<svg viewBox=\"0 0 24 24\"><path d=\"M5 4.5h11.5a2 2 0 0 1 2 2v13H7a2 2 0 0 1-2-2z\"/><path d=\"M5 17.5a2 2 0 0 1 2-2h11.5M9 8.5h6\"/></svg>", "me": "<svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"8\" r=\"3.6\"/><path d=\"M4.5 20c1.3-3.6 4.2-5.4 7.5-5.4s6.2 1.8 7.5 5.4\"/></svg>"};
+  var T=[['today','','오늘'],['train','','운동'],['food','','식단'],['log','','기록'],['proof','','근거'],['me','','내 정보']];
+  return '<div class="tabbar">'+T.map(function(t){return '<button data-a="tab" data-v="'+t[0]+'" class="'+(tab===t[0]?'on':'')+'">'+IC[t[0]]+'<span>'+t[2]+'</span></button>'}).join('')+'</div>';
 }
 function ring(p){var r=50,c=2*Math.PI*r;return '<svg width="116" height="116" viewBox="0 0 120 120"><circle cx="60" cy="60" r="'+r+'" fill="none" stroke="#2a2a31" stroke-width="11"/><circle cx="60" cy="60" r="'+r+'" fill="none" stroke="#a891d4" stroke-width="11" stroke-linecap="round" stroke-dasharray="'+c+'" stroke-dashoffset="'+(c*(1-p))+'"/></svg>'}
 function weekDone(){var d=new Date(),sun=addDays(d,-d.getDay()),n=0;for(var i=0;i<7;i++){if(score(ymd(addDays(sun,i)))>=4)n++}return n}
@@ -374,48 +397,72 @@ function msgFor(sc,st){
   if(sc<7)return '오늘 성공! 이대로면 충분해요. 나머지는 보너스예요. ✨';
   return '오늘은 완벽해요. 내일은 쉬엄쉬엄해도 괜찮아요. 🌸';
 }
+var OPEN={};try{OPEN=JSON.parse(localStorage.getItem('lite_open')||'{}')||{}}catch(e){}
+function fold(id,title,sum,body){var o=!!OPEN[id];return '<div class="fold'+(o?' open':'')+'"><button class="fh" data-a="fold" data-v="'+id+'"><span class="ft">'+title+'</span><span class="fsum">'+sum+'</span><span class="chev">›</span></button>'+(o?'<div class="fb">'+body+'</div>':'')+'</div>'}
+function nextItem(d,pl){
+  var c=d.c||{},h=new Date().getHours(),o=[];
+  if(pl.work)o.push(['work','운동 '+pl.k+' 하기',(phaseNo(new Date())===0?'15분 · 각 동작 2세트만':'약 30분')+' · 숨이 약간 찰 정도로']);
+  o.push(['water','물 한 잔 마시기','지금 바로 한 잔이면 돼요']);
+  o.push(['prot','단백질 챙기기','다음 끼니에 손바닥 크기 한 덩이']);
+  o.push(['walk','걷기','식후 10분이라도 좋아요']);
+  o.push(['veg','채소 한 접시','두 끼에 한 접시씩']);
+  if(h>=18)o.push(['snack','야식 참기','배고프면 물이나 따뜻한 차 먼저']);
+  if(h>=21)o.push(['sleep','잠 준비하기','화면 밝기 낮추고 7시간 가까이']);
+  for(var i=0;i<o.length;i++){if(!c[o[i][0]])return o[i]}
+  for(var j=0;j<CH.length;j++){if(!c[CH[j][0]])return [CH[j][0],CH[j][1],CH[j][2]]}
+  return null;
+}
 function viewToday(){
-  var k=ymd(new Date()),d=day(k),sc=score(k),c=calc(),pl=todayPlan(new Date());
-  var s='<div class="hero"><div class="ringbox">'+ring(sc/7)+'<div class="c"><div class="n">'+sc+'/7</div><div class="l">오늘 체크</div></div></div><div class="stats">'+
-   '<div class="stat r"><div class="v">'+streak()+'일</div><div class="k">연속 성공 🔥</div></div>'+
-   '<div class="stat g"><div class="v">'+totals().g+'일</div><div class="k">누적 성공 (안 줄어요)</div></div>'+
-   '<div class="stat"><div class="v">'+(c?c.kcal:'-')+'</div><div class="k">하루 칼로리 목표</div></div>'+
-   '<div class="stat"><div class="v">'+(c?c.prot+'g':'-')+'</div><div class="k">단백질 목표</div></div></div></div>';
-  var lv=lvOf(xpOf()),dn=Math.max(1,Math.floor((new Date()-startDate())/864e5)+1);
-  s+='<div class="card"><div class="lvl"><div class="bd">'+lv.l+'</div><div style="flex:1"><b>'+LVN[Math.min(lv.l-1,9)]+'</b> <span class="muted small">· 1년 중 '+Math.min(dn,365)+'일째</span><div class="bar"><i style="width:'+Math.round((xpOf()-lv.from)/(lv.to-lv.from)*100)+'%"></i></div><div class="small muted" style="margin-top:4px">다음 레벨까지 '+(lv.to-xpOf())+'점</div></div></div></div>';
-  s+='<div class="mrow">'+mascot(sc,lv.l)+'<div class="bub"><b class="small" style="color:var(--rose)">몽이</b><br>'+(sc===0?pick(MSG0):sc<4?pick(MSG1):sc<7?pick(MSG2):pick(MSG3))+(S.p.why?'<br><span class="muted small">내 이유: '+esc(S.p.why)+'</span>':'')+'</div></div>';
-  var ti=((Math.floor(new Date()/864e5)+(S.tipN||0))%TIPS.length+TIPS.length)%TIPS.length,tp=TIPS[ti],rd=S.read&&S.read[k];
-  var tipCard='<div class="card"><h3>오늘의 건강 상식 <span class="tag s">'+tp.c+'</span></h3><div style="margin-top:10px"><b style="font-size:17px">'+tp.t+'</b></div><p style="font-size:14px;line-height:1.65;margin-top:6px">'+tp.b+'</p><p class="hint" style="margin:8px 0 10px">'+(tp.r?'근거 보기: '+ev(tp.r):'일반 의학·영양 상식이에요. 개인 진단·처방은 아니에요.')+'</p><div class="row"><button class="btn'+(rd?' ghost':'')+'" data-a="rd" style="flex:1">'+(rd?'읽었어요 ✓':'읽었어요 +5')+'</button><button class="btn ghost" data-a="nt" style="flex:1">다른 상식</button></div></div>';
-  var two=d.two;
-  s+='<button class="big2'+((two||sc>=4)?' done':'')+'" data-a="two"><div><div class="t1">'+((two||sc>=4)?'오늘 이미 성공했어요':'오늘 하나만 한다면')+'</div><div class="t2">'+((two||sc>=4)?'한 번 더 해도 좋아요 · 딱 2분':'⏱️ 딱 2분만 시작하기')+'</div></div><div class="go">›</div></button>';
+  var k=ymd(new Date()),d=day(k),sc=score(k),pl=todayPlan(new Date());
+  var lv=lvOf(xpOf()),xp=xpOf(),dn=Math.max(1,Math.floor((new Date()-startDate())/864e5)+1);
+  // 1. 요약
+  var s='<div class="hero"><div class="ringbox">'+ring(sc/7)+'<div class="c"><div class="n">'+sc+'<span style="font-size:22px;opacity:.5">/7</span></div><div class="l">오늘</div></div></div>'+
+   '<div style="flex:1;min-width:0"><div class="row" style="gap:8px"><span class="lvb">Lv.'+lv.l+'</span><b style="font-size:15px">'+LVN[Math.min(lv.l-1,9)]+'</b></div><div class="bar"><i style="width:'+Math.round((xp-lv.from)/(lv.to-lv.from)*100)+'%"></i></div><div class="small muted" style="margin-top:6px">다음 레벨까지 '+(lv.to-xp)+'점</div>'+
+   '<div class="row" style="gap:14px;margin-top:12px"><div><div class="sv">'+streak()+'</div><div class="small muted">연속일</div></div><div><div class="sv">'+totals().g+'</div><div class="small muted">누적 성공일</div></div><div><div class="sv">'+Math.min(dn,365)+'</div><div class="small muted">/365일</div></div></div></div></div>';
+  // 2. 지금 할 한 가지
+  var nx=nextItem(d,pl);
+  if(nx){
+    s+='<div class="now"><div class="t1">지금 할 한 가지</div><div class="t2">'+nx[1]+'</div><div class="t3">'+nx[2]+'</div><div class="row" style="margin-top:14px;gap:8px"><button class="nbtn" data-a="chk" data-v="'+nx[0]+'">했어요 ✓</button>'+(nx[0]==='work'?'<button class="nbtn2" data-a="go" data-v="'+pl.k+'">동작 보기</button>':'<button class="nbtn2" data-a="two">딱 2분만</button>')+'</div></div>';
+  }else{
+    s+='<div class="now done"><div class="t1">오늘</div><div class="t2">7가지 전부 했어요 🎉</div><div class="t3">오늘은 편하게 쉬어도 돼요.</div></div>';
+  }
+  // 3. 몽이
+  s+='<div class="mrow">'+mascot(sc,lv.l)+'<div class="bub">'+(sc===0?pick(MSG0):sc<4?pick(MSG1):sc<7?pick(MSG2):pick(MSG3))+(S.p.why?'<br><span class="muted small">내 이유: '+esc(S.p.why)+'</span>':'')+'</div></div>';
+  // 첫 주 안내
+  if(!S.guideOff&&dn<=7){s+='<div class="card"><h3>이렇게 쓰면 돼요 <button class="tag" data-a="goff" style="border:0">알겠어요</button></h3><ul class="t"><li>위의 <b>‘지금 할 한 가지’</b>만 따라가면 돼요.</li><li>하루 4개 이상이면 오늘은 성공. 쉬어도 <b>점수는 안 줄어요</b>.</li><li>처음 3주는 <b>15분 예열 운동</b>이에요.</li><li>궁금한 건 <b>근거 ●</b>를 눌러 보세요.</li></ul></div>'}
+  // 4. 체크리스트
+  s+='<div class="sect">오늘 체크 <span>'+sc+'/7</span></div><div class="list">';
+  CH.forEach(function(c2){var on=d.c&&d.c[c2[0]];var lab=c2[0]==='work'?(pl.work?'운동 '+pl.k+' 하기':'운동 (오늘은 쉬는 날)'):c2[1];var sub2=c2[0]==='work'?(pl.work?(phaseNo(new Date())===0?'15분 · 각 동작 2세트':'약 30분'):'쉬는 날이에요. 스트레칭만 해도 체크해요'):c2[2];s+='<button class="li'+(on?' on':'')+'" data-a="chk" data-v="'+c2[0]+'"><span class="box">'+(on?'✓':'')+'</span><span class="lt"><b>'+lab+'</b><small>'+sub2+'</small></span></button>'});
+  s+='</div><p class="hint" style="margin:6px 4px 16px">왜 이 7가지인지: '+ev('who')+ev('cava')+ev('paluch')+ev('sleep')+'</p>';
+  // 5. 접히는 섹션
   var cd=d.cond||{},SYM=['피곤함','어지러움','두통','붓기','소화불편','통증','잠 설침','마음이 힘듦'],MP=['없음','적음','보통','많음'],EN=['😴','😕','🙂','😊','🤩'];
-  var cc='<div class="card"><h3>오늘 몸 상태 <span class="tag s">+5점</span></h3><p class="hint">'+((S.share===false||!SK)?'기록은 이 휴대폰에만 저장돼요.':'이 칸의 기록은 남편 구글 시트에도 함께 저장돼요. 내 정보에서 끌 수 있어요.')+'</p>';
+  var cc='<p class="hint" style="margin-top:0">'+((S.share===false||!SK)?'기록은 이 휴대폰에만 저장돼요.':'이 기록은 남편 구글 시트에도 함께 저장돼요. 내 정보에서 끌 수 있어요.')+'</p>';
   cc+='<div class="small muted" style="margin-bottom:6px">컨디션</div><div class="moods">'+EN.map(function(e,i){return '<button class="mood'+(cd.e===i+1?' on':'')+'" data-a="cnd" data-v="'+(i+1)+'">'+e+'</button>'}).join('')+'</div>';
-  cc+='<div class="small muted" style="margin:12px 0 6px">증상 (해당되는 것)</div><div style="display:flex;flex-wrap:wrap;gap:6px">'+SYM.map(function(x){var on=(cd.sy||[]).indexOf(x)>=0;return '<button class="fs" style="min-height:38px;'+(on?'background:var(--rose);color:#17161a;border-color:var(--rose)':'')+'" data-a="sym" data-v="'+x+'">'+x+'</button>'}).join('')+'</div>';
-  cc+='<div class="small muted" style="margin:12px 0 6px">생리</div><div style="display:flex;gap:6px">'+MP.map(function(x){var on=cd.mp===x;return '<button class="fs" style="flex:1;min-height:38px;padding:0;'+(on?'background:var(--rose);color:#17161a;border-color:var(--rose)':'')+'" data-a="mp" data-v="'+x+'">'+x+'</button>'}).join('')+'</div>';
-  cc+='<div class="small muted" style="margin:12px 0 6px">메모 (먹은 약·영양제·특이사항 등)</div><input id="memo" type="text" placeholder="예: 오후에 어지러웠음" value="'+esc(cd.memo||'')+'"></div>';
-  s+=cc;
-  if(!S.guideOff&&dn<=7){s+='<div class="card"><h3>이렇게 쓰면 돼요 <button class="tag" data-a="goff" style="border:0">알겠어요</button></h3><ul class="t"><li><b>하루 하나만</b> 체크해도 경험치가 쌓여요. 4개 이상이면 오늘은 성공이에요.</li><li>쉬는 날이 있어도 <b>점수는 절대 안 줄어요</b>. 돌아오면 보너스예요.</li><li>처음 3주는 <b>10~15분 예열 운동</b>이에요. 힘들면 ‘딱 2분’만요.</li><li>이유가 궁금한 건 <b>근거 ●</b> 표시를 눌러 보세요.</li></ul></div>'}
-  var ql=questList();
-  s+='<div class="card"><h3>이번 주 퀘스트 <span class="tag s">완료마다 +30점</span></h3><div style="margin-top:10px">'+ql.map(function(q){var pc=Math.min(100,Math.round(q[2]/q[3]*100));return '<div style="margin-bottom:12px"><div class="between row small"><b style="font-size:14px">'+q[1]+'</b><span class="muted">'+Math.min(q[2],q[3])+' / '+q[3]+(q[2]>=q[3]?' ✓':'')+'</span></div><div class="bar"><i style="width:'+pc+'%"></i></div></div>'}).join('')+'</div></div>';
-  s+=tipCard;
-  s+='<div class="card"><h3>오늘의 운동 <span class="tag'+(pl.work?'':' s')+'">'+(pl.work?EX[pl.k].n.split(' · ')[0]:'쉬는 날')+'</span></h3><p class="hint">'+(pl.work?EX[pl.k].n+' · 약 '+(phaseNo(new Date())===0?'15분(2세트)':'30분')+'. 운동 탭에서 동작을 확인해요.':'오늘은 쉬는 날. 가볍게 걷기만 해도 충분해요.')+'</p>';
-  CH.forEach(function(c2){var on=d.c&&d.c[c2[0]];s+='<button class="chk'+(on?' on':'')+'" data-a="chk" data-v="'+c2[0]+'"><span class="box">'+(on?'✓':'')+'</span><span><b>'+c2[1]+'</b><small>'+c2[2]+'</small></span></button>'});
-  s+='</div>';
-    s+='<p class="hint" style="margin:-4px 4px 12px">체크 항목은 연구 근거로 골랐어요. 이유 보기: '+ev('who')+ev('cava')+ev('paluch')+ev('sleep')+'</p>';
-  s+='<div class="card"><h3>이번 주</h3><div class="week" style="margin-top:12px">';
-  var t=new Date(),sun=addDays(t,-t.getDay());
+  cc+='<div class="small muted" style="margin:12px 0 6px">증상</div><div style="display:flex;flex-wrap:wrap;gap:6px">'+SYM.map(function(x){var on=(cd.sy||[]).indexOf(x)>=0;return '<button class="pill'+(on?' on':'')+'" data-a="sym" data-v="'+x+'">'+x+'</button>'}).join('')+'</div>';
+  cc+='<div class="small muted" style="margin:12px 0 6px">생리</div><div style="display:flex;gap:6px">'+MP.map(function(x){return '<button class="pill'+(cd.mp===x?' on':'')+'" style="flex:1" data-a="mp" data-v="'+x+'">'+x+'</button>'}).join('')+'</div>';
+  cc+='<div class="small muted" style="margin:12px 0 6px">메모 (약·영양제·특이사항)</div><input id="memo" type="text" placeholder="예: 오후에 어지러웠음" value="'+esc(cd.memo||'')+'">';
+  var condSum=(cd.e?EN[cd.e-1]+' ':'')+((cd.sy||[]).length?cd.sy.length+'개 증상':'')||'';
+  var ql=questList(),qd=ql.filter(function(q){return q[2]>=q[3]}).length;
+  var qb=ql.map(function(q){var pc=Math.min(100,Math.round(q[2]/q[3]*100));return '<div style="margin-bottom:12px"><div class="between row small"><b style="font-size:14px">'+q[1]+'</b><span class="muted">'+Math.min(q[2],q[3])+' / '+q[3]+(q[2]>=q[3]?' ✓':'')+'</span></div><div class="bar"><i style="width:'+pc+'%"></i></div></div>'}).join('')+'<p class="hint" style="margin:0">하나 채울 때마다 +30점이에요.</p>';
+  var ti=((Math.floor(new Date()/864e5)+(S.tipN||0))%TIPS.length+TIPS.length)%TIPS.length,tp=TIPS[ti],rd=S.read&&S.read[k];
+  var tb='<span class="tag s">'+tp.c+'</span><div style="margin-top:10px"><b style="font-size:17px">'+tp.t+'</b></div><p style="font-size:14px;line-height:1.65;margin-top:6px">'+tp.b+'</p><p class="hint" style="margin:8px 0 10px">'+(tp.r?'근거 보기: '+ev(tp.r):'일반 의학·영양 상식이에요. 개인 진단·처방은 아니에요.')+'</p><div class="row"><button class="btn'+(rd?' ghost':'')+'" data-a="rd" style="flex:1">'+(rd?'읽었어요 ✓':'읽었어요 +5')+'</button><button class="btn ghost" data-a="nt" style="flex:1">다른 상식</button></div>';
+  var t=new Date(),sun=addDays(t,-t.getDay()),wk='<div class="week">';
   for(var i=0;i<7;i++){var dd=addDays(sun,i),kk=ymd(dd),sc2=score(kk),fut=dd>t&&ymd(dd)!==ymd(t);
-    s+='<div class="wd"><div class="dot'+(sc2>=4?' on':sc2>0?' part':'')+(kk===k?' today':'')+(fut?' future':'')+'">'+(sc2>=4?'✓':'')+'</div>'+DOW[i]+'</div>'}
-  s+='</div></div>';
-  s+=heat();
+    wk+='<div class="wd"><div class="dot'+(sc2>=4?' on':sc2>0?' part':'')+(kk===k?' today':'')+(fut?' future':'')+'">'+(sc2>=4?'✓':'')+'</div>'+DOW[i]+'</div>'}
+  wk+='</div>'+heat(true);
+  s+='<div class="list">'+
+    fold('cond','몸 상태 기록',condSum||'+5점',cc)+
+    fold('quest','이번 주 퀘스트',qd+'/4 완료',qb)+
+    fold('tip','오늘의 건강 상식',rd?'읽음 ✓':esc(tp.t),tb)+
+    fold('cal','달력','이번 주 '+weekDone()+'일 성공',wk)+
+  '</div>';
   return s;
 }
-function heat(){
-  var t=new Date(),s='<div class="card"><h3>최근 8주</h3><div class="heat">';
+function heat(inner){
+  var t=new Date(),s=(inner?'<div class="small muted" style="margin-top:14px">최근 8주</div>':'<div class="card"><h3>최근 8주</h3>')+'<div class="heat">';
   var start=addDays(t,-(t.getDay()+7*7));
   for(var i=0;i<56;i++){var dd=addDays(start,i),sc=score(ymd(dd)),f=dd>t&&ymd(dd)!==ymd(t);s+='<i class="'+(sc>=4?'b':sc>0?'a':'')+(f?' f':'')+'"></i>'}
-  return s+'</div><p class="hint" style="margin-top:8px">진한 칸 = 4개 이상 체크한 날. 빈 날이 있어도 괜찮아요. 다시 오면 돼요.</p></div>';
+  return s+'</div><p class="hint" style="margin-top:8px;margin-bottom:0">진한 칸 = 4개 이상 체크한 날. 빈 날이 있어도 괜찮아요.</p>'+(inner?'':'</div>');
 }
 function viewTrain(){
   var now=new Date(),ph=phaseNo(now);
@@ -526,6 +573,8 @@ document.addEventListener('click',function(e){
   else if(a==='sym'){var ds=day(ymd(new Date()));ds.cond=ds.cond||{};var arr2=ds.cond.sy||[],ix=arr2.indexOf(v);if(ix>=0)arr2.splice(ix,1);else arr2.push(v);ds.cond.sy=arr2;var px5=xpOf();commit(px5,ymd(new Date()))}
   else if(a==='mp'){var dm2=day(ymd(new Date()));dm2.cond=dm2.cond||{};dm2.cond.mp=dm2.cond.mp===v?'':v;var px6=xpOf();commit(px6,ymd(new Date()))}
   else if(a==='rs'){restoreSheet(false)}
+  else if(a==='fold'){OPEN[v]=!OPEN[v];try{localStorage.setItem('lite_open',JSON.stringify(OPEN))}catch(x){}render()}
+  else if(a==='go'){tab='train';sub=v;render();window.scrollTo(0,0)}
   else if(a==='goff'){S.guideOff=1;save();render()}
   else if(a==='nt'){S.tipN=(S.tipN||0)+1;save();render()}
   else if(a==='tip'){sheet='tip'+v;render()}
