@@ -127,6 +127,44 @@ function flush(){
     flushing=false;if(j&&j.ok){delete S.pend[k];try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(Object.keys(S.pend).length)flush()}
   }).catch(function(){flushing=false;setTimeout(flush,30000)});
 }
+var loading=false;
+function applySheet(j){
+  var H=j.head,ix=function(n){return H.indexOf(n)},CHK=['work','walk','prot','veg','snack','water','sleep'];
+  var added=0,maxXp=0;
+  (j.rows||[]).forEach(function(r){
+    var k=String(r[0]);if(!/^\d{4}-\d{2}-\d{2}$/.test(k))return;
+    var cur=S.days[k];if(cur&&(score(k)>0||cur.wt))return;
+    var d={c:{}};
+    ['운동','걷기','단백질','채소','야식절제','물','수면'].forEach(function(n,i){if(r[ix(n)]==='✓')d.c[CHK[i]]=true});
+    if(r[ix('딱2분')]==='✓')d.two=true;
+    if(r[ix('상식읽음')]==='✓'){if(!S.read)S.read={};S.read[k]=1}
+    var wt=parseFloat(r[ix('몸무게(kg)')]);if(wt>0)d.wt=wt;
+    var wa=parseFloat(r[ix('허리(cm)')]);if(wa>0)S.waist[k]=wa;
+    var e=+r[ix('컨디션(1-5)')],sy=String(r[ix('증상')]||''),mp=String(r[ix('생리')]||''),mm=String(r[ix('메모')]||'');
+    if(e||sy||mp||mm){d.cond={e:e||'',sy:sy?sy.split(', '):[],mp:mp,memo:mm}}
+    S.days[k]=d;added++;
+    var xp=+r[ix('경험치')];if(xp>maxXp)maxXp=xp;
+  });
+  if(!S.p&&j.prof&&j.prof.length){
+    var m={};j.prof.forEach(function(x){m[x[0]]=x[1]});
+    if(m['키(cm)']){S.p={name:String(m['이름']||''),h:+m['키(cm)'],w:+m['시작 체중(kg)']||60,goal:+m['목표 체중(kg)']||55,age:+m['나이']||35,act:+m['활동량']||1.3,start:String(m['시작일']||ymd(new Date())),why:String(m['시작한 이유']||'')};if(m['기록 공유']==='꺼짐')S.share=false}
+  }
+  var diff=maxXp-xpOf();if(diff>0)S.bonus=(S.bonus||0)+diff;
+  S.bf=1;S.guideOff=1;badgeCheck();
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+  return added;
+}
+function restoreSheet(auto){
+  if(!SK){if(!auto)toast('전용 링크로 열어야 복원할 수 있어요');return}
+  loading=true;if(!auto)render();
+  fetch(BASE+'?a=wifeLoad&k='+encodeURIComponent(SK)).then(function(r){return r.json()}).then(function(j){
+    loading=false;
+    if(!j||!j.ok){render();if(!auto)toast('복원에 실패했어요');return}
+    var n=applySheet(j);render();
+    if(n>0){celeb={e:'🐰',t:'기록을 불러왔어요',d:n+'일 치 기록을 시트에서 가져왔어요. 이어서 해요!'};render();boom()}
+    else if(!auto)toast('복원할 기록이 없어요');
+  }).catch(function(){loading=false;render();if(!auto)toast('인터넷 연결을 확인해 주세요')});
+}
 function backfill(){if(!SK||S.bf)return;S.pend=S.pend||{};Object.keys(S.days).forEach(function(k){S.pend[k]=1});if(S.p)S.pend.__p=1;S.bf=1;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 load();
 var $=function(s){return document.querySelector(s)};
@@ -310,6 +348,7 @@ function stopTimer(){clearInterval(tmI);tm=null;render()}
 /* 렌더 */
 function render(){
   var app=$('#app');
+  if(loading){app.innerHTML='<div class="wrap"><div class="card" style="margin-top:80px;text-align:center"><div style="font-size:48px">🐰</div><h3 style="justify-content:center;margin-top:8px">기록을 확인하는 중이에요</h3><p class="hint">잠깐만 기다려 주세요</p></div></div>';return}
   if(!S.p){app.innerHTML=setupView(true);return}
   var h='<div class="wrap">'+top()+(tab==='today'?viewToday():tab==='train'?viewTrain():tab==='food'?viewFood():tab==='log'?viewLog():tab==='proof'?viewProof():setupView(false))+'</div>'+tabbar();
   app.innerHTML=h+sheetHtml();
@@ -438,7 +477,7 @@ function viewLog(){
     var meta=[];if(d.wt)meta.push(d.wt+'kg');if(c.e)meta.push(EM[c.e]);if(c.mp&&c.mp!=='없음')meta.push('생리 '+c.mp);if(c.sy&&c.sy.length)meta.push(c.sy.join(', '));
     s+='<div class="ex"><b>'+(dd.getMonth()+1)+'/'+dd.getDate()+' ('+DOW[dd.getDay()]+')</b><span class="rx" style="font-size:16px">'+score(k)+'/7'+(d.two?' · 2분':'')+'</span>'+(meta.length?'<p>'+esc(meta.join(' · '))+'</p>':'')+(c.memo?'<p>📝 '+esc(c.memo)+'</p>':'')+'</div>'});
   s+='</div>';
-  s+='<div class="card"><h3>백업</h3><p class="hint">기록은 이 휴대폰 안에만 저장돼요. 가끔 복사해 메모에 붙여 두면 안전해요.</p><div class="row"><button class="btn ghost" data-a="exp" style="flex:1">기록 복사</button><button class="btn ghost" data-a="imp" style="flex:1">붙여넣어 복원</button></div></div>';
+  s+='<div class="card"><h3>백업</h3><p class="hint">기록은 이 휴대폰 안에만 저장돼요. 가끔 복사해 메모에 붙여 두면 안전해요.</p><div class="row"><button class="btn ghost" data-a="exp" style="flex:1">기록 복사</button><button class="btn ghost" data-a="imp" style="flex:1">붙여넣어 복원</button></div><button class="btn ghost full" data-a="rs" style="margin-top:8px">시트에서 기록 불러오기</button></div>';
   return s;
 }
 function chart(ser,c){
@@ -453,7 +492,7 @@ function chart(ser,c){
 }
 function setupView(first){
   var p=S.p||{name:'',h:160,w:60,age:35,goal:52,act:1.3,start:ymd(new Date())};
-  var s=(first?'<div class="wrap"><div class="top"><div><div class="d">처음 한 번만</div><div class="big">내 정보 <em>입력</em></div></div></div><div class="msg">휴대폰 안에만 저장돼요. 나중에 언제든 바꿀 수 있어요.</div>':'')+'<div class="card"><h3>내 정보</h3>'+
+  var s=(first?'<div class="wrap"><div class="top"><div><div class="d">처음 한 번만</div><div class="big">내 정보 <em>입력</em></div></div></div><div class="msg">'+(SK?'기록은 이 휴대폰과 남편 구글 시트에 함께 저장돼요. 나중에 언제든 바꿀 수 있어요.':'휴대폰 안에만 저장돼요. 나중에 언제든 바꿀 수 있어요.')+'</div>'+(SK?'<button class="btn ghost full" data-a="rs" style="margin-bottom:12px">이전에 쓰던 기록이 있어요 (시트에서 불러오기)</button>':''):'')+'<div class="card"><h3>내 정보</h3>'+
   '<label class="f">이름 (선택)</label><input id="p_name" type="text" value="'+esc(p.name||'')+'">'+
   '<div class="two"><div><label class="f">키 (cm)</label><input id="p_h" type="number" inputmode="decimal" value="'+p.h+'"></div><div><label class="f">나이</label><input id="p_age" type="number" inputmode="numeric" value="'+p.age+'"></div></div>'+
   '<div class="two"><div><label class="f">현재 체중 (kg)</label><input id="p_w" type="number" inputmode="decimal" step="0.1" value="'+p.w+'"></div><div><label class="f">목표 체중 (kg)</label><input id="p_goal" type="number" inputmode="decimal" step="0.1" value="'+p.goal+'"></div></div>'+
@@ -486,6 +525,7 @@ document.addEventListener('click',function(e){
   else if(a==='cnd'){var dc=day(ymd(new Date()));dc.cond=dc.cond||{};var px4=xpOf();dc.cond.e=dc.cond.e===+v?'':+v;commit(px4,ymd(new Date()))}
   else if(a==='sym'){var ds=day(ymd(new Date()));ds.cond=ds.cond||{};var arr2=ds.cond.sy||[],ix=arr2.indexOf(v);if(ix>=0)arr2.splice(ix,1);else arr2.push(v);ds.cond.sy=arr2;var px5=xpOf();commit(px5,ymd(new Date()))}
   else if(a==='mp'){var dm2=day(ymd(new Date()));dm2.cond=dm2.cond||{};dm2.cond.mp=dm2.cond.mp===v?'':v;var px6=xpOf();commit(px6,ymd(new Date()))}
+  else if(a==='rs'){restoreSheet(false)}
   else if(a==='goff'){S.guideOff=1;save();render()}
   else if(a==='nt'){S.tipN=(S.tipN||0)+1;save();render()}
   else if(a==='tip'){sheet='tip'+v;render()}
@@ -517,10 +557,11 @@ function visit(){
     celeb={e:'🐰',t:'돌아왔네요! 보너스 +20점',d:'쉬어도 기록은 그대로예요. 경험치도 하나도 안 줄었어요. 오늘 하나만 이어서 해요.'+(f.length?' (새 배지: '+f[0][2]+')':'')};
   }else{save()}
 }
-backfill();
-visit();
+var empty=!S.p&&Object.keys(S.days).length===0;
+if(SK&&empty){restoreSheet(true)}else{backfill();visit();}
 render();
 schedFlush();
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
 if(celeb)boom();
 })();
 </script>
