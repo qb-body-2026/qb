@@ -430,6 +430,14 @@ function viewLog(){
   if(wk.length){s+='<table class="m" style="margin-top:10px">'+wk.slice(-6).reverse().map(function(x){return '<tr><th>'+x+'</th><td>'+S.waist[x]+' cm</td></tr>'}).join('')+'</table>'}
   s+='</div>';
   s+='<div class="card"><h3>사진 기록</h3><p class="hint">한 달에 한 번, 같은 장소·같은 옷으로 앞·옆·뒤. 사진은 휴대폰 사진첩에만 두세요(이 앱은 사진을 저장하지 않아요).</p></div>';
+  var hk=Object.keys(S.days).sort().reverse().filter(function(k){var d=S.days[k],c=d.cond||{};return score(k)>0||d.wt||d.two||c.e||c.mp||(c.sy&&c.sy.length)||c.memo}).slice(0,30);
+  var EM=['','😴','😕','🙂','😊','🤩'];
+  s+='<div class="card"><h3>지난 기록 <span class="tag s">최근 '+hk.length+'일</span></h3><p class="hint">내가 남긴 기록을 날짜별로 볼 수 있어요.</p>';
+  if(!hk.length){s+='<p class="small muted">아직 기록이 없어요. 오늘부터 쌓여요.</p>'}
+  hk.forEach(function(k){var d=S.days[k],c=d.cond||{},dd=pd(k);
+    var meta=[];if(d.wt)meta.push(d.wt+'kg');if(c.e)meta.push(EM[c.e]);if(c.mp&&c.mp!=='없음')meta.push('생리 '+c.mp);if(c.sy&&c.sy.length)meta.push(c.sy.join(', '));
+    s+='<div class="ex"><b>'+(dd.getMonth()+1)+'/'+dd.getDate()+' ('+DOW[dd.getDay()]+')</b><span class="rx" style="font-size:16px">'+score(k)+'/7'+(d.two?' · 2분':'')+'</span>'+(meta.length?'<p>'+esc(meta.join(' · '))+'</p>':'')+(c.memo?'<p>📝 '+esc(c.memo)+'</p>':'')+'</div>'});
+  s+='</div>';
   s+='<div class="card"><h3>백업</h3><p class="hint">기록은 이 휴대폰 안에만 저장돼요. 가끔 복사해 메모에 붙여 두면 안전해요.</p><div class="row"><button class="btn ghost" data-a="exp" style="flex:1">기록 복사</button><button class="btn ghost" data-a="imp" style="flex:1">붙여넣어 복원</button></div></div>';
   return s;
 }
