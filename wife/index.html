@@ -217,7 +217,7 @@ function mascot(sc,lv){
 }
 var LVN=['새싹','시작','꾸준','단단','탄탄','라인','빛','반짝','주인공','레전드'];
 function good(k){var d=S.days[k];return !!d&&(score(k)>=4||!!d.two)}
-function xpOf(){var x=0;Object.keys(S.days).forEach(function(k){var d=S.days[k],sc=score(k);x+=sc*10+(sc===7?20:0)+(d.two?10:0)+(d.wt?5:0)+(d.med?0:0)});x+=Object.keys(S.waist).length*10;return x}
+function xpOf(){var x=0;Object.keys(S.days).forEach(function(k){var d=S.days[k],sc=score(k);x+=sc*10+(sc===7?20:0)+(d.two?10:0)+(d.wt?5:0)+(d.med?0:0)});x+=Object.keys(S.waist).length*10;x+=Object.keys(S.opens||{}).length*5+(S.bonus||0);return x}
 function lvOf(x){var l=Math.floor(Math.sqrt(x/40))+1;return {l:l,from:40*(l-1)*(l-1),to:40*l*l}}
 function streak(){
   var n=0,d=new Date(),skips=0,sinceSkip=99;
@@ -241,14 +241,15 @@ var BADGES=[
  ['g30','📆','성공 30일',function(t){return t.g>=30}],
  ['g100','👑','성공 100일',function(t){return t.g>=100}],
  ['wt4','📈','몸무게 4번 기록',function(t){return t.wt>=4}],
- ['wa1','📏','허리둘레 첫 기록',function(t){return t.wa>=1}]
+ ['wa1','📏','허리둘레 첫 기록',function(t){return t.wa>=1}],
+ ['back','🐰','다시 돌아온 용기',function(){return !!(S.b&&S.b.back)||S.comeback>0}]
 ];
 function badgeCheck(){
   if(!S.b)S.b={};var t=totals(),st=streak(),fresh=[];
   BADGES.forEach(function(b){if(!S.b[b[0]]&&b[3](t,st)){S.b[b[0]]=ymd(new Date());fresh.push(b)}});
   return fresh;
 }
-var MSG0=['같이 해요! 오늘은 하나만 해도 이긴 거예요. 🐰','몽이는 오늘도 기다렸어요. 가장 쉬운 것부터요!','오늘은 하나만 해도 이긴 거예요.','시작이 제일 어려워요. 가장 쉬운 것 하나만요.','어제는 어제고, 오늘은 새 판이에요.','딱 2분이면 오늘도 이어져요.','작은 한 번이 쌓여서 몸이 바뀌어요.'];
+var MSG0=['쉬었어도 괜찮아요. 경험치는 그대로예요. 오늘 하나만 이어가요.','앱을 연 것만으로 오늘 +5점 받았어요. 하나만 더!','같이 해요! 오늘은 하나만 해도 이긴 거예요. 🐰','몽이는 오늘도 기다렸어요. 가장 쉬운 것부터요!','오늘은 하나만 해도 이긴 거예요.','시작이 제일 어려워요. 가장 쉬운 것 하나만요.','어제는 어제고, 오늘은 새 판이에요.','딱 2분이면 오늘도 이어져요.','작은 한 번이 쌓여서 몸이 바뀌어요.'];
 var MSG1=['우와, 시작했네요! 몽이가 박수 쳐요 👏','좋아요, 시동 걸렸어요! 하나만 더 하면 오늘은 성공이에요.','벌써 시작했네요. 이 느낌 그대로 하나만 더!','이미 반은 왔어요. 조금만 더요.'];
 var MSG2=['오늘 성공! 몽이가 좋아서 폴짝폴짝 뛰어요 🐰','오늘 성공! 이미 충분히 잘했어요. 나머지는 보너스예요.','대단해요. 이렇게 쌓이면 1년 뒤가 달라져요.','오늘의 나, 칭찬해 주세요.'];
 var MSG3=['전부 다 했어요! 몽이가 반짝반짝해요 ✨','오늘은 완벽해요! 내일은 편하게 가도 돼요.','7개 전부! 이런 날이 모여 몸을 바꿔요.'];
@@ -305,7 +306,7 @@ function viewToday(){
   var k=ymd(new Date()),d=day(k),sc=score(k),c=calc(),pl=todayPlan(new Date());
   var s='<div class="hero"><div class="ringbox">'+ring(sc/7)+'<div class="c"><div class="n">'+sc+'/7</div><div class="l">오늘 체크</div></div></div><div class="stats">'+
    '<div class="stat r"><div class="v">'+streak()+'일</div><div class="k">연속 성공 🔥</div></div>'+
-   '<div class="stat g"><div class="v">'+weekDone()+'/7</div><div class="k">이번 주 성공일</div></div>'+
+   '<div class="stat g"><div class="v">'+totals().g+'일</div><div class="k">누적 성공 (안 줄어요)</div></div>'+
    '<div class="stat"><div class="v">'+(c?c.kcal:'-')+'</div><div class="k">하루 칼로리 목표</div></div>'+
    '<div class="stat"><div class="v">'+(c?c.prot+'g':'-')+'</div><div class="k">단백질 목표</div></div></div></div>';
   var lv=lvOf(xpOf()),dn=Math.max(1,Math.floor((new Date()-startDate())/864e5)+1);
@@ -409,6 +410,7 @@ function setupView(first){
   '<button class="btn full" data-a="savep" style="margin-top:14px">저장</button></div>';
   if(!first){var c=calc();
     if(c){s+='<div class="card"><h3>목표 현실 점검</h3><ul class="t"><li>현재 BMI '+c.bmi.toFixed(1)+'</li><li>목표 체중은 BMI 19 미만으로는 잡지 않아요('+c.goal.toFixed(1)+'kg 기준).</li><li>건강하게 빼는 속도는 주 0.25~0.5kg 정도예요(체중의 약 0.5~0.7%). 목표까지 약 <b>'+c.wk+'주</b>.</li><li><b>1년 안 현실 목표: 약 '+c.yearTarget+'kg</b> (체중의 최대 15% 정도). 그 뒤는 유지·라인 다듬기예요.</li></ul><p class="hint" style="margin-top:8px">사람마다 달라서 ‘몇 개월 안에 꼭’ 이라고 약속할 수는 없어요. 대신 습관을 쌓으면 방향은 반드시 따라와요.</p></div>'}
+    s+='<div class="card"><h3>알림 받기 🔔</h3><p class="hint">웹앱은 아이폰 알림을 앱처럼 직접 보낼 수 없어서, 아이폰 <b>캘린더 알림</b>을 써요. 아래를 누르고 ‘모두 추가’를 누르면 약(07:30)·운동(월수금 19:30)·식후 걷기(13:05)·저녁 체크(21:30) 알림이 생겨요. 시간은 캘린더에서 바꿀 수 있고, 필요 없는 건 지우면 돼요.</p><a class="btn full" style="display:block;text-align:center;text-decoration:none" href="reminders.ics">알림 일정 추가하기</a></div>';
     s+='<div class="card"><h3>주의</h3><p class="hint" style="margin:6px 0 0">이 앱은 일반적인 건강 가이드예요. 진단·치료를 대신하지 않아요. 임신·수유 중이거나 통증·지병이 있으면 의사와 먼저 상의해요. 갑상선 수술 이력이 있으니 이 계획을 주치의에게 한 번 보여 주고 시작하세요.</p></div>';
   }
   return first?s+'</div>':s;
@@ -442,7 +444,19 @@ document.addEventListener('click',function(e){
 });
 document.addEventListener('focusin',function(e){if(/INPUT|SELECT/.test(e.target.tagName))document.body.classList.add('kb')});
 document.addEventListener('focusout',function(){setTimeout(function(){var t=document.activeElement;if(!t||!/INPUT|SELECT/.test(t.tagName))document.body.classList.remove('kb')},100)});
+function visit(){
+  if(!S.p)return;
+  var k=ymd(new Date());if(!S.opens)S.opens={};if(S.opens[k])return;
+  var ks=Object.keys(S.opens).sort(),last=ks.length?ks[ks.length-1]:null;
+  var gap=last?Math.round((pd(k)-pd(last))/864e5):0;
+  S.opens[k]=1;
+  if(gap>=2){S.bonus=(S.bonus||0)+20;S.comeback=(S.comeback||0)+1;var f=badgeCheck();save();
+    celeb={e:'🐰',t:'돌아왔네요! 보너스 +20점',d:'쉬어도 기록은 그대로예요. 경험치도 하나도 안 줄었어요. 오늘 하나만 이어서 해요.'+(f.length?' (새 배지: '+f[0][2]+')':'')};
+  }else{save()}
+}
+visit();
 render();
+if(celeb)boom();
 })();
 </script>
 </body>
