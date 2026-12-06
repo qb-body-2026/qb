@@ -334,10 +334,10 @@ function badgeCheck(){
   BADGES.forEach(function(b){if(!S.b[b[0]]&&b[3](t,st)){S.b[b[0]]=ymd(new Date());fresh.push(b)}});
   return fresh;
 }
-var MSG0=['쉬었어도 괜찮아요. 경험치는 그대로예요. 오늘 하나만 이어가요.','앱을 연 것만으로 오늘 +5점 받았어요. 하나만 더!','같이 해요! 오늘은 하나만 해도 이긴 거예요. 🐰','몽이는 오늘도 기다렸어요. 가장 쉬운 것부터요!','오늘은 하나만 해도 이긴 거예요.','시작이 제일 어려워요. 가장 쉬운 것 하나만요.','어제는 어제고, 오늘은 새 판이에요.','딱 2분이면 오늘도 이어져요.','작은 한 번이 쌓여서 몸이 바뀌어요.'];
-var MSG1=['우와, 시작했네요! 몽이가 박수 쳐요 👏','좋아요, 시동 걸렸어요! 하나만 더 하면 오늘은 성공이에요.','벌써 시작했네요. 이 느낌 그대로 하나만 더!','이미 반은 왔어요. 조금만 더요.'];
-var MSG2=['오늘 성공! 몽이가 좋아서 폴짝폴짝 뛰어요 🐰','오늘 성공! 이미 충분히 잘했어요. 나머지는 보너스예요.','대단해요. 이렇게 쌓이면 1년 뒤가 달라져요.','오늘의 나, 칭찬해 주세요.'];
-var MSG3=['전부 다 했어요! 몽이가 반짝반짝해요 ✨','오늘은 완벽해요! 내일은 편하게 가도 돼요.','7개 전부! 이런 날이 모여 몸을 바꿔요.'];
+var MSG0=['쉬었어도 괜찮아요. 경험치는 그대로예요. 오늘 하나만 이어가요.','앱을 연 것만으로 오늘 +5점 받았어요. 하나만 더!','같이 해요! 오늘은 하나만 해도 이긴 거예요. 🐰','지니는 오늘도 기다렸어요. 가장 쉬운 것부터요!','오늘은 하나만 해도 이긴 거예요.','시작이 제일 어려워요. 가장 쉬운 것 하나만요.','어제는 어제고, 오늘은 새 판이에요.','딱 2분이면 오늘도 이어져요.','작은 한 번이 쌓여서 몸이 바뀌어요.'];
+var MSG1=['우와, 시작했네요! 지니가 박수 쳐요 👏','좋아요, 시동 걸렸어요! 하나만 더 하면 오늘은 성공이에요.','벌써 시작했네요. 이 느낌 그대로 하나만 더!','이미 반은 왔어요. 조금만 더요.'];
+var MSG2=['오늘 성공! 지니가 좋아서 폴짝폴짝 뛰어요 🐰','오늘 성공! 이미 충분히 잘했어요. 나머지는 보너스예요.','대단해요. 이렇게 쌓이면 1년 뒤가 달라져요.','오늘의 나, 칭찬해 주세요.'];
+var MSG3=['전부 다 했어요! 지니가 반짝반짝해요 ✨','오늘은 완벽해요! 내일은 편하게 가도 돼요.','7개 전부! 이런 날이 모여 몸을 바꿔요.'];
 function pick(a){var d=new Date();return a[(d.getFullYear()*372+d.getMonth()*31+d.getDate())%a.length]}
 var celeb=null,tm=null,tmI=null;
 function boom(){var em=['✨','🌿','⭐','🌸','💫'];for(var i=0;i<26;i++){(function(i){var e=document.createElement('span');e.className='cf';e.textContent=em[i%em.length];e.style.left=(Math.random()*95)+'vw';e.style.animationDelay=(Math.random()*.6)+'s';document.body.appendChild(e);setTimeout(function(){e.remove()},3200)})(i)}}
@@ -426,7 +426,7 @@ function viewToday(){
   }else{
     s+='<div class="now done"><div class="t1">오늘</div><div class="t2">7가지 전부 했어요 🎉</div><div class="t3">오늘은 편하게 쉬어도 돼요.</div></div>';
   }
-  // 3. 몽이
+  // 3. 지니
   s+='<div class="mrow">'+mascot(sc,lv.l)+'<div class="bub">'+(sc===0?pick(MSG0):sc<4?pick(MSG1):sc<7?pick(MSG2):pick(MSG3))+(S.p.why?'<br><span class="muted small">내 이유: '+esc(S.p.why)+'</span>':'')+'</div></div>';
   // 첫 주 안내
   if(!S.guideOff&&dn<=7){s+='<div class="card"><h3>이렇게 쓰면 돼요 <button class="tag" data-a="goff" style="border:0">알겠어요</button></h3><ul class="t"><li>위의 <b>‘지금 할 한 가지’</b>만 따라가면 돼요.</li><li>하루 4개 이상이면 오늘은 성공. 쉬어도 <b>점수는 안 줄어요</b>.</li><li>처음 3주는 <b>15분 예열 운동</b>이에요.</li><li>궁금한 건 <b>근거 ●</b>를 눌러 보세요.</li></ul></div>'}
