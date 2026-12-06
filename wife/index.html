@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="라이트">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,700;1,800;1,900&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#17161a">
+<title>라이트</title>
+<style>
+:root{--bg:#17161a;--card:#202025;--card2:#2a2a31;--line:#3a3a43;--text:#f2f0f4;--sub:#a5a2ad;--rose:#a891d4;--rose2:#26242e;--sage:#d6d0e4;--sage2:#2d2c36;--z:1;--disp:"Barlow Condensed","Arial Narrow","HelveticaNeue-CondensedBold",-apple-system,"Apple SD Gothic Neo",sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;-webkit-text-size-adjust:100%}
+body{padding-top:env(safe-area-inset-top);padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+#app{zoom:var(--z)}
+.wrap{max-width:520px;margin:0 auto;padding:40px 16px 8px}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+button:active{transform:scale(.97)}
+h1,h2,h3,p{margin:0}.muted{color:var(--sub)}.small{font-size:12px}
+.row{display:flex;align-items:center;gap:8px}.between{justify-content:space-between}
+.top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;gap:12px}
+.top .d{font-size:12px;color:var(--sub)}.top .big{font-size:30px;font-weight:900;letter-spacing:-.03em;line-height:1.15;margin-top:2px}
+.top .big em{font-style:normal;color:var(--rose)}
+.fs{flex:none;min-height:44px;padding:0 14px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:13px;color:var(--sub)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;margin-bottom:12px}
+.card h3{font-size:15px;font-weight:800;display:flex;justify-content:space-between;align-items:center}
+.card .hint{font-size:12px;color:var(--sub);margin:4px 0 12px;line-height:1.5}
+.tag{font-size:11px;font-weight:800;color:#17161a;background:var(--rose);border-radius:999px;padding:3px 9px}
+.tag.s{background:var(--sage);color:#17161a}
+.hero{display:flex;gap:16px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:18px;margin-bottom:12px}
+.ringbox{position:relative;width:116px;height:116px;flex:none}.ringbox svg{transform:rotate(-90deg)}
+.ringbox .c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ringbox .n{font-family:var(--disp);font-style:italic;font-size:46px;font-weight:900;line-height:1}.ringbox .l{font-size:11px;color:var(--sub);margin-top:2px}
+.stats{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:12px 10px}
+.stat .v{font-family:var(--disp);font-style:italic;font-size:32px;font-weight:900;line-height:1.05}.stat .k{font-size:11px;color:var(--sub);margin-top:2px}
+.stat.r .v{color:var(--rose)}.stat.g .v{color:var(--sage)}
+.msg{padding:14px 16px;border-radius:18px;background:var(--rose2);border:1px solid #3d3a4a;margin-bottom:12px;font-size:15px;line-height:1.55}
+.chk{width:100%;display:flex;align-items:center;gap:12px;padding:14px;border-radius:16px;background:var(--card2);border:1px solid var(--line);margin-top:8px;text-align:left}
+.chk .box{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid var(--sub);display:flex;align-items:center;justify-content:center;color:#17161a;font-weight:900}
+.chk b{font-size:15px;display:block}.chk small{font-size:12px;color:var(--sub);line-height:1.4}
+.chk.on{background:var(--sage2);border-color:var(--sage)}.chk.on .box{color:#17161a;background:var(--sage);border-color:var(--sage)}
+.week{display:flex;justify-content:space-between}
+.wd{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11px;color:var(--sub)}
+.dot{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800}
+.dot.on{background:var(--sage);border-color:var(--sage);color:#17161a}.dot.part{background:var(--sage2);border-color:var(--sage);color:var(--sage)}
+.dot.today{border-color:var(--rose)}.dot.future{opacity:.35}
+.heat{display:grid;grid-template-columns:repeat(14,1fr);gap:4px;margin-top:10px}
+.heat i{aspect-ratio:1;border-radius:5px;background:var(--card2);display:block}.heat i.a{background:var(--sage2)}.heat i.b{background:var(--sage)}.heat i.f{opacity:.35}
+.btn{padding:14px 16px;border-radius:14px;background:var(--rose);color:#17161a;font-weight:800;font-size:15px}
+.btn.ghost{background:var(--card2);color:var(--text);border:1px solid var(--line)}.btn.full{width:100%}
+input,select{background:var(--card2);border:1px solid var(--line);color:var(--text);border-radius:14px;padding:12px;font-size:16px;font-family:inherit;width:100%;min-width:0}
+label.f{display:block;font-size:12px;color:var(--sub);margin:10px 0 4px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ex{padding:12px 0;border-top:1px solid var(--line)}.ex:first-of-type{border-top:0}
+.ex b{font-size:15px}.ex .rx{float:right;font-family:var(--disp);font-style:italic;font-weight:900;color:var(--rose);font-size:22px;line-height:1}
+.ex p{font-size:13px;color:var(--sub);line-height:1.5;margin-top:4px}
+ul.t{margin:6px 0 0;padding-left:18px;font-size:13.5px;line-height:1.65}
+.seg{display:flex;gap:6px;margin-bottom:12px;overflow-x:auto}
+.seg button{flex:none;min-height:40px;padding:0 14px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:13px;color:var(--sub)}
+.seg button.on{background:var(--rose);border-color:var(--rose);color:#17161a;font-weight:800}
+.phase{padding:12px;border-radius:14px;background:var(--card2);margin-top:8px;font-size:13px;line-height:1.5}
+.phase.cur{background:var(--rose2);border:1px solid var(--rose)}
+.tabbar{position:fixed;left:0;right:0;bottom:0;display:flex;background:#202025ee;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+body.kb .tabbar{display:none}
+.tabbar button{flex:1;min-height:58px;font-size:11px;color:var(--sub);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.tabbar button .i{font-size:20px}.tabbar button.on{color:var(--rose);font-weight:800}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(90px + env(safe-area-inset-bottom));font-size:13px;padding:8px 14px;border-radius:999px;background:#000c;color:#fff;z-index:9}
+.ev{display:inline-block;margin-left:6px;font-size:11px;font-weight:800;color:var(--sage);background:var(--sage2);border-radius:999px;padding:3px 9px;vertical-align:middle;cursor:pointer}
+.sheetbg{position:fixed;inset:0;background:#000a;z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--card);width:100%;max-width:520px;border-radius:24px 24px 0 0;padding:20px 18px calc(24px + env(safe-area-inset-bottom));max-height:80vh;overflow:auto}
+.sheet h3{font-size:16px;margin-bottom:6px}.sheet .cite{font-size:13px;color:var(--sub);line-height:1.5;margin-bottom:10px}
+.sheet .why{font-size:14px;line-height:1.6;background:var(--card2);border-radius:14px;padding:12px;margin-bottom:8px}
+.lv{font-weight:800;color:var(--sage)}
+table.m{width:100%;border-collapse:collapse;font-size:13px}table.m td,table.m th{padding:7px 4px;border-top:1px solid var(--line);text-align:left}table.m th{color:var(--sub);font-weight:600;border-top:0}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+(function(){
+var KEY='lite_v1';
+var S;
+function load(){try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
+  if(!S||typeof S!=='object')S={p:null,days:{},waist:{}};
+  if(!S.days)S.days={};if(!S.waist)S.waist={};}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('저장 공간 문제가 있어요')}}
+load();
+var $=function(s){return document.querySelector(s)};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function ymd(d){var m=d.getMonth()+1,dd=d.getDate();return d.getFullYear()+'-'+(m<10?'0':'')+m+'-'+(dd<10?'0':'')+dd}
+function pd(s){var a=s.split('-');return new Date(+a[0],+a[1]-1,+a[2])}
+function addDays(d,n){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);return x}
+var DOW=['일','월','화','수','목','금','토'];
+var tab='today',sub='A',toastT;
+function toast(m){var t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(function(){t.remove()},1800)}
+
+/* 체크 항목 */
+var CH=[
+ ['work','운동 하기','오늘 루틴 (아래 ‘운동’ 탭)'],
+ ['walk','많이 걷기','하루 8,000보 안팎이 목표예요'],
+ ['prot','단백질 챙기기','끼니마다 손바닥 크기 한 덩이'],
+ ['veg','채소 두 번','두 끼에 채소 한 접시씩'],
+ ['snack','야식·간식 절제','저녁 후엔 물이나 차'],
+ ['water','물 충분히','목마르기 전에 틈틈이'],
+ ['sleep','잠 7시간 가까이','잠이 부족하면 지방 대신 근육이 빠져요']
+];
+function day(k){return S.days[k]||(S.days[k]={c:{}})}
+function score(k){var d=S.days[k];if(!d)return 0;var n=0;CH.forEach(function(c){if(d.c&&d.c[c[0]])n++});return n}
+
+/* 내 정보 → 계산 */
+function calc(){
+  var p=S.p;if(!p)return null;
+  var h=p.h,w=p.w,a=p.age;
+  var bmr=10*w+6.25*h-5*a-161;
+  var af={1.2:1.2,1.3:1.3,1.4:1.4}[p.act]||1.3;
+  var tdee=bmr*af;
+  var kcal=Math.max(1200,Math.round(tdee*(p.thy?0.88:0.82)/10)*10);
+  var prot=Math.round(w*1.4/5)*5; // g, 1.2~1.6 g/kg 가운데
+  var hm=h/100,bmiNow=w/(hm*hm);
+  var floorW=19*hm*hm;
+  var goal=Math.max(p.goal,floorW);
+  var lossAll=Math.max(0,w-goal);
+  var yearCap=Math.min(lossAll,w*0.15); // 1년 안 현실적 상한 약 15%
+  var wk=lossAll>0?lossAll/(0.35):0;
+  return {thy:!!p.thy,bmr:bmr,tdee:Math.round(tdee/10)*10,kcal:kcal,prot:prot,bmi:bmiNow,goal:goal,lossAll:lossAll,yearTarget:+(w-yearCap).toFixed(1),wk:Math.round(wk)};
+}
+function startDate(){return S.p&&S.p.start?pd(S.p.start):new Date()}
+function weekNo(d){return Math.floor((d-startDate())/(7*864e5))}
+function phaseNo(d){var m=(d-startDate())/(30.4*864e5);return m<3?1:m<8?2:3}
+
+/* 운동 데이터 */
+var EX={
+A:{n:'운동 A · 하체+밀기',t:[
+ ['의자 스쿼트','3×10~12','의자에 앉았다 일어나기. 무릎은 발끝 방향, 허리는 곧게.'],
+ ['무릎 푸시업','3×8~10','벽·소파 높이에서 시작해도 좋아요. 몸통 일직선.'],
+ ['글루트 브릿지','3×12~15','누워 무릎 세우고 엉덩이를 들어 꼭대기에서 1초 꽉.'],
+ ['플랭크','3×20~30초','팔꿈치 대고 몸 일직선. 허리가 꺾이지 않게.']]},
+B:{n:'운동 B · 힙+당기기',t:[
+ ['힙힌지(굿모닝)','3×10~12','엉덩이를 뒤로 빼며 상체 숙이기. 등은 평평하게, 햄스트링 당김.'],
+ ['밴드/수건 로우','3×10~12','밴드를 문에 걸고 당기거나, 책상 아래 인버티드 로우. 날개뼈 모으기.'],
+ ['리버스 런지','3×8 (양쪽)','뒤로 한 발 내딛기. 앞무릎이 안쪽으로 모이지 않게.'],
+ ['데드버그','3×8 (양쪽)','누워 팔·반대 다리를 천천히 폈다 접기. 허리가 뜨지 않게.']]}
+};
+var PH=[
+ {n:'1단계 · 몸 깨우기',r:'1~3개월',d:'주 3회 30분, 맨몸·밴드. 자세를 몸에 익히고 걷기 습관을 만드는 시기. 자세가 먼저예요.'},
+ {n:'2단계 · 탄탄해지기',r:'4~8개월',d:'주 3~4회, 덤벨(2~5kg)·밴드 추가. 세트의 상한 반복을 채우면 무게를 조금 올려요. 하체·엉덩이·등 비중을 높입니다.'},
+ {n:'3단계 · 라인 만들기',r:'9~12개월',d:'주 3~4회, 점진적으로 무게 증가 + 가벼운 유산소 1~2회. 이 시기엔 체중보다 허리둘레·옷 핏·사진을 더 믿어요.'}
+];
+function todayPlan(d){
+  var dw=d.getDay();var work=[1,3,5].indexOf(dw)>=0;
+  if(!work)return {work:false};
+  var idx=[1,3,5].indexOf(dw)+weekNo(d)*3;
+  return {work:true,k:idx%2===0?'A':'B'};
+}
+
+/* 근거 */
+var REF={
+ morton:{t:'단백질은 얼마나?',lv:3,c:'Morton RW 외, Br J Sports Med 2018 · 근력운동 + 단백질 섭취에 대한 49개 무작위시험의 메타분석(1,800여 명)',w:'근력운동을 할 때 단백질을 늘리면 근육·근력 증가가 더 커졌고, 효과는 하루 체중 1kg당 약 1.6g 부근에서 더 늘지 않았어요(개인차 감안 범위는 더 높게 나옴). 그래서 앱은 감량 중 근육 보호를 위해 약 1.4g/kg을 기본으로 잡아요.',n:'대부분 젊고 건강한 성인 연구예요. 신장 질환이 있으면 단백질은 의사와 먼저 상의해요.'},
+ garthe:{t:'천천히 빼야 하는 이유',lv:2,c:'Garthe I 외, Int J Sport Nutr Exerc Metab 2011 · 운동선수 대상 무작위 비교시험',w:'주당 체중의 약 0.7%씩 빼는 그룹은 약 1.4%씩 빼는 그룹보다 근육량을 지키고 근력이 올랐어요. 빠르게 뺄수록 살이 아니라 근육이 같이 빠져요. 그래서 주 0.25~0.5kg이 기준이에요.',n:'참가자가 운동선수라 일반 여성에게는 간접 근거예요. 방향은 다른 연구들과 일치해요.'},
+ cava:{t:'감량 중 근력운동',lv:3,c:'Cava E 외, Adv Nutr 2017 · 감량 중 근육 보존에 대한 종합 리뷰',w:'식이 감량만 하면 줄어드는 체중의 상당 부분이 근육·제지방이에요. 근력운동 + 충분한 단백질이 이를 가장 잘 막아요. “살만 빠지고 탄탄하지 않은” 상태를 피하려면 근력운동이 핵심이에요.',n:'리뷰 논문이라 개별 수치보다 방향이 중요해요.'},
+ acsm:{t:'초보자 근력운동 처방',lv:3,c:'Ratamess NA 외, ACSM Position Stand, Med Sci Sports Exerc 2009 · 근력운동 점진적 증량 모델',w:'초보자는 전신 운동을 주 2~3회, 1~3세트, 8~12회 정도로 시작하고, 몸이 적응하면 점차 늘리라고 권고해요. 이 앱의 1단계(주 3회, 3세트×8~12회)가 이 기준이에요.',n:'가장 널리 쓰이는 학회 합의 문서 중 하나예요.'},
+ vol:{t:'운동량과 근육',lv:3,c:'Schoenfeld BJ 외, J Sports Sci 2017 (세트 수–근비대 용량반응 메타분석) · Schoenfeld 외, Sports Med 2016 (빈도)',w:'근육 한 부위당 주 10세트 이상이 더 큰 근육 성장과 연결됐고, 같은 부위를 주 2회 이상 자극하는 쪽이 주 1회보다 유리했어요. 그래서 2~3단계에서 세트·빈도를 천천히 늘려요.',n:'초보자에겐 이보다 적은 양도 효과가 있어요. 무리하게 늘릴 필요는 없어요.'},
+ paluch:{t:'하루 몇 보?',lv:3,c:'Paluch AE 외, Lancet Public Health 2022 · 보행 수와 사망률 15개 코호트 메타분석',w:'60세 미만은 하루 약 8,000~10,000보에서 이득이 거의 평평해졌고(더 걸어도 이득이 크게 늘지 않음), 60세 이상은 6,000~8,000보였어요. 그래서 목표를 8,000보 안팎으로 잡았어요.',n:'사망률 연구라 “체중 감량 효과”를 직접 말하진 않아요. 건강 이득의 근거예요.'},
+ reynolds:{t:'식후 걷기',lv:2,c:'Reynolds AN 외, Diabetologia 2016 · 2형 당뇨 환자 대상 교차 시험',w:'식후 10분 걷기가 하루 한 번 30분 걷기보다 식후 혈당 상승을 더 줄였어요. 식후 가벼운 걷기를 권하는 이유예요.',n:'대상이 당뇨 환자이고 표본이 작아요. 일반인에게는 “도움이 될 가능성” 정도로만 보세요.'},
+ sleep:{t:'잠과 지방 감량',lv:2,c:'Nedeltcheva AV 외, Ann Intern Med 2010 · 소규모 통제 시험',w:'같은 식단에서 수면을 줄이면 빠지는 체중 중 지방 비율이 줄고 제지방 손실이 늘었어요. 잠을 줄이면 식욕·간식 욕구도 커진다는 연구가 많아요.',n:'표본이 작아요(성인 10명). 다른 연구들과 방향이 같아 권고에 포함했어요.'},
+ reds:{t:'너무 적게 먹지 않기',lv:3,c:'Mountjoy M 외, IOC 합의문(RED-S), Br J Sports Med 2018',w:'섭취 에너지가 운동량에 비해 너무 부족하면 여성은 생리불순·골밀도 저하·피로·부상 위험이 올라가요. 그래서 하루 1,200kcal 미만은 목표로 잡지 않고, 생리가 멈추거나 심하게 지치면 늘리고 진료를 받으라고 안내해요.',n:'운동선수 중심 합의문이지만 원리는 일반 여성에게도 적용돼요.'},
+ cycle:{t:'생리주기와 운동',lv:2,c:'McNulty KL 외, Sports Med 2020 · 생리주기 단계별 운동 수행력 메타분석',w:'주기 단계에 따른 운동 수행력 차이는 전반적으로 작았고, 연구의 질이 낮아 “이 시기엔 이렇게 하라”고 단정할 근거는 약했어요. 그래서 컨디션이 나쁜 날은 가볍게, 아니면 계획대로 가요. 생리 전후 1~2kg 수분 변동은 흔해요.',n:'주기 맞춤 운동을 강하게 주장하는 자료는 아직 근거가 약해요.'},
+ sugar:{t:'단 음료',lv:3,c:'Malik VS 외, Am J Clin Nutr 2013 · 가당음료와 체중 메타분석',w:'가당음료(주스·라떼·탄산)를 많이 마실수록 체중이 늘고, 줄이면 체중이 줄었어요. 액체 칼로리는 포만감이 적어서 줄이기 가장 쉽고 효과가 큰 항목이에요.',n:'관찰+시험 혼합 근거예요.'},
+ thy:{t:'갑상선 수술 후 관리',lv:3,c:'Jonklaas J 외, 미국갑상선학회(ATA) 갑상선기능저하증 치료 가이드라인, Thyroid 2014 · FDA 비오틴 안전성 공지 2017/2019',w:'수술 후 복용하는 갑상선 호르몬제는 공복에 물과 먹고 30~60분 뒤 식사, 칼슘·철분제는 4시간 간격을 두라고 권고해요(흡수가 떨어지기 때문). 체중이 크게 변하면 필요한 용량이 달라질 수 있어 정기 혈액검사(TSH)로 확인해요. 비오틴(머리·손톱 영양제)은 갑상선 검사 수치를 왜곡할 수 있어요.',n:'용량·복용법은 주치의 지시가 우선이에요. 이 앱은 약을 조절하지 않아요. 수술 종류(전절제/반절제)와 상태에 따라 달라서 주치의에게 운동·감량 계획을 공유하세요.'},
+ guide:{t:'일반 영양 지침',lv:1,c:'대한/미국 영양 가이드라인(채소·철분·칼슘 등 일반 권장), 임상 상식',w:'채소를 매끼 먹고, 철분·칼슘을 챙기는 것은 보편 가이드라인이에요. 개별 수치는 사람마다 달라서 피곤함·어지러움이 있으면 혈액검사를 권해요.',n:'이 항목은 강한 단일 시험보다 광범위한 권고에 기대고 있어요.'}
+};
+var LV=['','●○○ 약함·일반 권고','●●○ 중간','●●● 강함(메타분석·학회 합의)'];
+var sheet=null;
+function ev(id){var r=REF[id];return '<span class="ev" data-a="ref" data-v="'+id+'">근거 '+'●●●'.slice(0,r.lv)+'</span>'}
+function sheetHtml(){
+  if(!sheet)return '';var r=REF[sheet];
+  return '<div class="sheetbg" data-a="close"><div class="sheet" data-a="keep"><h3>'+r.t+'</h3><div class="cite">'+r.c+'<br><span class="lv">'+LV[r.lv]+'</span></div><div class="why"><b>이 앱이 이렇게 하는 이유</b><br>'+r.w+'</div><div class="why" style="background:var(--rose2)"><b>한계·주의</b><br>'+r.n+'</div><button class="btn full" data-a="close">닫기</button></div></div>';
+}
+/* 렌더 */
+function render(){
+  var app=$('#app');
+  if(!S.p){app.innerHTML=setupView(true);return}
+  var h='<div class="wrap">'+top()+(tab==='today'?viewToday():tab==='train'?viewTrain():tab==='food'?viewFood():tab==='log'?viewLog():tab==='proof'?viewProof():setupView(false))+'</div>'+tabbar();
+  app.innerHTML=h+sheetHtml();
+}
+function top(){
+  var d=new Date();
+  var name=S.p&&S.p.name?esc(S.p.name):'';
+  return '<div class="top"><div><div class="d">'+(d.getMonth()+1)+'월 '+d.getDate()+'일 ('+DOW[d.getDay()]+')</div><div class="big">'+(name?name+'님, ':'')+'<em>가볍게</em>, 꾸준히</div></div><button class="fs" data-a="fs">글씨 '+FSN[fsI]+'</button></div>';
+}
+var FSV=[.92,1,1.12,1.25],FSN=['작게','보통','크게','아주 크게'],fsI=1;
+try{var q=localStorage.getItem('lite_fs');if(q!==null)fsI=Math.max(0,Math.min(3,+q))}catch(e){}
+function applyFs(){document.documentElement.style.setProperty('--z',FSV[fsI])}
+applyFs();
+function tabbar(){
+  var T=[['today','🌿','오늘'],['train','💪','운동'],['food','🥗','식단'],['log','📈','기록'],['proof','📚','근거'],['me','⚙️','내 정보']];
+  return '<div class="tabbar">'+T.map(function(t){return '<button data-a="tab" data-v="'+t[0]+'" class="'+(tab===t[0]?'on':'')+'"><span class="i">'+t[1]+'</span>'+t[2]+'</button>'}).join('')+'</div>';
+}
+function ring(p){var r=50,c=2*Math.PI*r;return '<svg width="116" height="116" viewBox="0 0 120 120"><circle cx="60" cy="60" r="'+r+'" fill="none" stroke="#2a2a31" stroke-width="11"/><circle cx="60" cy="60" r="'+r+'" fill="none" stroke="#a891d4" stroke-width="11" stroke-linecap="round" stroke-dasharray="'+c+'" stroke-dashoffset="'+(c*(1-p))+'"/></svg>'}
+function streak(){var n=0,d=new Date();if(score(ymd(d))<4)d=addDays(d,-1);while(score(ymd(d))>=4){n++;d=addDays(d,-1)}return n}
+function weekDone(){var d=new Date(),sun=addDays(d,-d.getDay()),n=0;for(var i=0;i<7;i++){if(score(ymd(addDays(sun,i)))>=4)n++}return n}
+function msgFor(sc,st){
+  if(sc===0)return st>0?'오늘도 하나만 먼저 체크해 볼까요? 가장 쉬운 것부터요. 🌿':'하루를 시작해 볼까요? 가장 쉬운 것 하나부터 체크해요.';
+  if(sc<4)return '좋은 시작이에요. 하나만 더 하면 오늘은 ‘성공’으로 쳐요.';
+  if(sc<7)return '오늘 성공! 이대로면 충분해요. 나머지는 보너스예요. ✨';
+  return '오늘은 완벽해요. 내일은 쉬엄쉬엄해도 괜찮아요. 🌸';
+}
+function viewToday(){
+  var k=ymd(new Date()),d=day(k),sc=score(k),c=calc(),pl=todayPlan(new Date());
+  var s='<div class="hero"><div class="ringbox">'+ring(sc/7)+'<div class="c"><div class="n">'+sc+'/7</div><div class="l">오늘 체크</div></div></div><div class="stats">'+
+   '<div class="stat r"><div class="v">'+streak()+'일</div><div class="k">연속 성공</div></div>'+
+   '<div class="stat g"><div class="v">'+weekDone()+'/7</div><div class="k">이번 주 성공일</div></div>'+
+   '<div class="stat"><div class="v">'+(c?c.kcal:'-')+'</div><div class="k">하루 칼로리 목표</div></div>'+
+   '<div class="stat"><div class="v">'+(c?c.prot+'g':'-')+'</div><div class="k">단백질 목표</div></div></div></div>';
+  s+='<div class="msg">'+msgFor(sc,streak())+'</div>';
+  s+='<div class="card"><h3>오늘의 운동 <span class="tag'+(pl.work?'':' s')+'">'+(pl.work?EX[pl.k].n.split(' · ')[0]:'쉬는 날')+'</span></h3><p class="hint">'+(pl.work?EX[pl.k].n+' · 약 30분. 운동 탭에서 동작을 확인해요.':'오늘은 쉬는 날. 가볍게 걷기만 해도 충분해요.')+'</p>';
+  CH.forEach(function(c2){var on=d.c&&d.c[c2[0]];s+='<button class="chk'+(on?' on':'')+'" data-a="chk" data-v="'+c2[0]+'"><span class="box">'+(on?'✓':'')+'</span><span><b>'+c2[1]+'</b><small>'+c2[2]+'</small></span></button>'});
+  s+='</div>';
+  if(S.p.thy){s+='<div class="card"><h3>갑상선 약 <span class="tag s">체크 점수에는 안 들어가요</span></h3><p class="hint">'+ev('thy')+' 아침 공복에 물과 함께, 식사는 30~60분 뒤. 칼슘·철분제는 4시간 간격.</p><button class="chk'+(d.med?' on':'')+'" data-a="med"><span class="box">'+(d.med?'✓':'')+'</span><span><b>오늘 약 먹었어요</b><small>주치의가 정한 용량·시간을 그대로 따르세요</small></span></button></div>'}
+  s+='<p class="hint" style="margin:-4px 4px 12px">체크 항목은 연구 근거로 골랐어요. 이유 보기: '+ev('cava')+ev('paluch')+ev('sleep')+'</p>';
+  s+='<div class="card"><h3>이번 주</h3><div class="week" style="margin-top:12px">';
+  var t=new Date(),sun=addDays(t,-t.getDay());
+  for(var i=0;i<7;i++){var dd=addDays(sun,i),kk=ymd(dd),sc2=score(kk),fut=dd>t&&ymd(dd)!==ymd(t);
+    s+='<div class="wd"><div class="dot'+(sc2>=4?' on':sc2>0?' part':'')+(kk===k?' today':'')+(fut?' future':'')+'">'+(sc2>=4?'✓':'')+'</div>'+DOW[i]+'</div>'}
+  s+='</div></div>';
+  s+=heat();
+  return s;
+}
+function heat(){
+  var t=new Date(),s='<div class="card"><h3>최근 8주</h3><div class="heat">';
+  var start=addDays(t,-(t.getDay()+7*7));
+  for(var i=0;i<56;i++){var dd=addDays(start,i),sc=score(ymd(dd)),f=dd>t&&ymd(dd)!==ymd(t);s+='<i class="'+(sc>=4?'b':sc>0?'a':'')+(f?' f':'')+'"></i>'}
+  return s+'</div><p class="hint" style="margin-top:8px">진한 칸 = 4개 이상 체크한 날. 빈 날이 있어도 괜찮아요. 다시 오면 돼요.</p></div>';
+}
+function viewTrain(){
+  var now=new Date(),ph=phaseNo(now);
+  var s='<div class="seg"><button data-a="sub" data-v="A" class="'+(sub==='A'?'on':'')+'">운동 A</button><button data-a="sub" data-v="B" class="'+(sub==='B'?'on':'')+'">운동 B</button><button data-a="sub" data-v="P" class="'+(sub==='P'?'on':'')+'">1년 단계</button><button data-a="sub" data-v="W" class="'+(sub==='W'?'on':'')+'">걷기·원칙</button></div>';
+  if(sub==='A'||sub==='B'){
+    var e=EX[sub];
+    s+='<div class="card"><h3>'+e.n+'</h3><p class="hint">'+ev('acsm')+' 월·수·금에 A와 B를 번갈아 해요. 세트 사이 쉬는 시간 60~90초. 마지막 1~2회가 힘든 정도로, 통증이 아닌 ‘힘듦’까지만.</p>';
+    e.t.forEach(function(x){s+='<div class="ex"><b>'+x[0]+'</b><span class="rx">'+x[1]+'</span><p>'+x[2]+'</p></div>'});
+    s+='</div><div class="card"><h3>시작 전 5분</h3><ul class="t"><li>제자리 걷기 2분, 어깨·고관절 돌리기 1분</li><li>스쿼트 맨몸 5회, 가벼운 브릿지 5회</li></ul></div>';
+  }else if(sub==='P'){
+    s+='<div class="card"><h3>1년 로드맵</h3><p class="hint">시작일 기준으로 지금 단계를 표시해요.</p>';
+    PH.forEach(function(p,i){s+='<div class="phase'+(i+1===ph?' cur':'')+'"><b>'+p.n+'</b> <span class="muted">('+p.r+')</span><br>'+p.d+'</div>'});
+    s+='</div><div class="card"><h3>올리는 규칙</h3><ul class="t"><li>모든 세트에서 반복 상한(예: 12회)을 채우고 자세가 안 무너지면 → 난이도·무게를 조금 올려요.</li><li>한 번에 많이 올리지 말고 작게 올려요. 다치지 않는 게 1순위.</li><li>하체·엉덩이·등을 단단히 하면 전체 라인이 달라져요.</li></ul><p class="hint" style="margin-top:10px">근거: '+ev('vol')+ev('acsm')+'</p></div>';
+  }else{
+    s+='<div class="card"><h3>걷기</h3><ul class="t"><li>하루 8,000보 안팎이 목표예요. '+ev('paluch')+'</li><li>식후 10분 걷기는 혈당 상승을 줄일 가능성이 있어요. '+ev('reynolds')+'</li><li>감량의 대부분은 식단, 걷기는 유지와 컨디션을 돕는 역할이에요.</li></ul></div>';
+    s+='<div class="card"><h3>꼭 지킬 원칙</h3><ul class="t"><li>‘근력운동 + 단백질’이 있어야 살이 빠져도 탄탄하게 남아요. 굶는 다이어트는 근육부터 빠져요. '+ev('cava')+'</li><li>수술 후 목 상처·당김이 있으면 목에 힘이 들어가는 동작(푸시업·플랭크·무거운 당기기)은 주치의 허락 후, 처음엔 가볍게 시작해요.</li><li>통증(관절·허리)이 있으면 멈추고 병원 상담이 먼저예요.</li><li>임신 중·출산 후·수유 중이거나 지병이 있으면 시작 전에 의사와 상의하세요.</li><li>주 1~2회 가벼운 유산소(빠른 걷기, 자전거)를 더해도 좋아요. 3단계에서 권해요.</li></ul></div>';
+  }
+  return s;
+}
+function viewFood(){
+  var c=calc();
+  var s='<div class="card"><h3>내 목표 숫자 <span class="tag s">추정치</span></h3><p class="hint">'+ev('morton')+ev('garthe')+ev('reds')+' 키·체중·나이로 계산한 대략의 값이에요. 2~4주 써 보고 체중 변화에 맞춰 ±100kcal씩 조절해요.</p>';
+  if(c){s+='<table class="m"><tr><th>하루 유지 칼로리</th><td><b>약 '+c.tdee+' kcal</b></td></tr><tr><th>감량용 목표</th><td><b>약 '+c.kcal+' kcal</b> (유지의 약 18% 줄임, 1,200 미만은 안 잡아요)</td></tr><tr><th>단백질</th><td><b>약 '+c.prot+' g</b> (체중×1.4g)</td></tr></table>'}
+  s+='</div>';
+  if(S.p.thy){s+='<div class="card"><h3>갑상선을 고려한 식단 <span class="tag">중요</span></h3><ul class="t"><li>대사량이 사람마다 달라서 위 칼로리를 <b>더 보수적으로(약 12% 감량)</b> 잡았어요. 체중이 안 줄어도 더 줄이지 말고, 2~4주 보고 주치의와 상의해요.</li><li>갑상선 약은 아침 공복, <b>칼슘·철분·마그네슘 영양제와는 4시간 간격</b>. 커피·두유·식이섬유가 많은 식사도 흡수를 줄일 수 있어 약 먹고 30~60분 뒤에 먹어요.</li><li>비오틴(머리·손톱 영양제)은 갑상선 혈액검사 수치를 왜곡할 수 있어요. 검사 며칠 전엔 중단 여부를 주치의에게 물어요.</li><li>체중이 많이 변하면 약 용량이 달라질 수 있어요. 정기 TSH 검사를 빼먹지 마세요. '+ev('thy')+'</li><li>수술 후 저칼슘 증상(손발 저림·쥐)이 있으면 바로 병원에 연락해요.</li></ul></div>'}
+  s+='<div class="card"><h3>접시 공식 (계산이 귀찮을 때)</h3><ul class="t"><li><b>단백질</b> 손바닥 한 덩이: 계란·두부·생선·닭가슴살·그릭요거트</li><li><b>채소</b> 두 손 가득: 한 끼에 접시의 절반</li><li><b>탄수화물</b> 주먹 하나: 밥·고구마·통곡물. 끊지 말고 양만 줄여요.</li><li><b>지방</b> 엄지 하나: 올리브유·견과·아보카도</li></ul></div>';
+  s+='<div class="card"><h3>여성에게 중요한 포인트</h3><ul class="t"><li><b>너무 낮게 먹지 않기</b>: 지나친 저열량은 근육 손실·생리불순·폭식으로 이어지기 쉬워요. '+ev('reds')+'</li><li><b>단백질</b>: 감량 중 근육을 지키는 데 가장 확실한 근거가 있어요. '+ev('morton')+'</li><li><b>철분·칼슘</b>: 붉은 살코기·콩·시금치, 유제품·두부. 생리가 있으면 철분 부족이 흔해서 피곤하면 검진을 권해요. '+ev('guide')+'</li><li><b>체중 변동</b>: 생리 전후 1~2kg 수분 변동은 흔해요. 그 주의 숫자에 일희일비하지 말고 4주 추세를 봐요. '+ev('cycle')+'</li><li><b>저녁</b>: 늦은 시간 식사·야식이 줄면 감량이 확실히 쉬워져요. 단 총량이 더 중요해요.</li></ul></div>';
+  s+='<div class="card"><h3>줄이면 효과 큰 것</h3><ul class="t"><li>단 음료·주스·라떼(액상 칼로리) '+ev('sugar')+'</li><li>야식·과자 (먼저 ‘물 한 잔 + 10분’)</li><li>술 (칼로리도 높고 수면·식욕에 영향)</li></ul><p class="hint" style="margin-top:8px">치팅데이를 따로 두기보다, ‘주 2끼는 좋아하는 걸 먹는다’처럼 계획 안에 넣으면 오래 가요.</p></div>';
+  return s;
+}
+function viewProof(){
+  var s='<div class="card"><h3>이 앱의 기준</h3><ul class="t"><li>“제일 유명한 의사 한 명”의 말이 아니라, <b>여러 연구를 합친 메타분석·학회 합의문</b>을 근거로 삼았어요. 유명한 사람도 틀릴 수 있고, 한 사람의 의견은 근거 등급이 낮아요.</li><li>인기 있는 전문가로는 근육 중심 의학을 말하는 가브리엘 라이언(의사), 장수 의학의 피터 아티아(의사), 여성 생리학의 스테이시 심스(연구자) 등이 있어요. 도움 되는 관점이 많지만, 주기 맞춤 운동처럼 <b>아직 근거가 약한 주장</b>도 섞여 있어서 이 앱은 원 논문 기준으로만 반영했어요.</li><li>근거가 약한 건 약하다고 표시해요. 모르는 건 모른다고 해요.</li></ul></div>';
+  s+='<div class="card"><h3>근거 등급</h3><ul class="t"><li><span class="lv">●●●</span> 메타분석·학회 합의 등 가장 강한 근거</li><li><span class="lv">●●○</span> 질 좋은 개별 시험이나 간접 근거</li><li><span class="lv">●○○</span> 일반 권고·상식 수준</li></ul></div>';
+  Object.keys(REF).forEach(function(k){var r=REF[k];s+='<div class="card"><h3>'+r.t+' '+ev(k)+'</h3><p class="hint" style="margin-bottom:0">'+r.c+'</p></div>'});
+  s+='<div class="card"><h3>한계와 약속</h3><p class="hint" style="margin:6px 0 0">연구는 평균이고 사람마다 달라요. 어떤 앱도 “1년에 몇 kg 확실히”를 약속할 수 없어요. 대신 근거가 가장 탄탄한 방법(근력운동·단백질·적당한 감량 속도·수면·걷기)을 꾸준히 하는 길을 안내해요. 통증·지병·임신·수유가 있으면 의사와 상의하세요.</p></div>';
+  return s;
+}
+function wtSeries(){var a=[];Object.keys(S.days).sort().forEach(function(k){var d=S.days[k];if(d.wt)a.push([k,+d.wt])});return a}
+function viewLog(){
+  var k=ymd(new Date()),d=day(k),c=calc(),ser=wtSeries();
+  var s='<div class="card"><h3>오늘 몸무게</h3><p class="hint">아침 화장실 후 같은 조건으로, 주 2~3회 재고 ‘평균’으로 봐요. 하루 숫자는 수분 때문에 출렁여요. 매일 재는 게 스트레스면 주 1~2회도 괜찮아요. '+ev('cycle')+'</p><div class="row"><input type="number" inputmode="decimal" step="0.1" id="wt" placeholder="kg" value="'+(d.wt||'')+'"><button class="btn" data-a="savewt" style="flex:none">저장</button></div></div>';
+  if(ser.length){
+    var last=ser[ser.length-1][1],first=ser[0][1];
+    s+='<div class="card"><h3>변화 <span class="tag s">'+(last-first<=0?'':'+')+(last-first).toFixed(1)+'kg</span></h3>'+chart(ser,c)+'<p class="hint" style="margin-top:8px">시작 '+first+'kg → 최근 '+last+'kg'+(c?' · 목표 '+c.goal.toFixed(1)+'kg':'')+'</p></div>';
+  }
+  var wk=Object.keys(S.waist).sort();
+  s+='<div class="card"><h3>허리둘레 (월 1회)</h3><p class="hint">배꼽 위치에서 숨을 내쉰 상태로 재요. 체중보다 변화가 정직해요.</p><div class="row"><input type="number" inputmode="decimal" step="0.1" id="wa" placeholder="cm"><button class="btn" data-a="savewa" style="flex:none">저장</button></div>';
+  if(wk.length){s+='<table class="m" style="margin-top:10px">'+wk.slice(-6).reverse().map(function(x){return '<tr><th>'+x+'</th><td>'+S.waist[x]+' cm</td></tr>'}).join('')+'</table>'}
+  s+='</div>';
+  s+='<div class="card"><h3>사진 기록</h3><p class="hint">한 달에 한 번, 같은 장소·같은 옷으로 앞·옆·뒤. 사진은 휴대폰 사진첩에만 두세요(이 앱은 사진을 저장하지 않아요).</p></div>';
+  s+='<div class="card"><h3>백업</h3><p class="hint">기록은 이 휴대폰 안에만 저장돼요. 가끔 복사해 메모에 붙여 두면 안전해요.</p><div class="row"><button class="btn ghost" data-a="exp" style="flex:1">기록 복사</button><button class="btn ghost" data-a="imp" style="flex:1">붙여넣어 복원</button></div></div>';
+  return s;
+}
+function chart(ser,c){
+  var W=300,H=110,P=14,vals=ser.map(function(x){return x[1]});
+  if(c)vals.push(c.goal);
+  var mn=Math.min.apply(0,vals)-1,mx=Math.max.apply(0,vals)+1;
+  var xs=function(i){return P+(ser.length<2?(W-2*P)/2:i*(W-2*P)/(ser.length-1))};
+  var ys=function(v){return H-P-(v-mn)/(mx-mn)*(H-2*P)};
+  var pts=ser.map(function(x,i){return xs(i)+','+ys(x[1])}).join(' ');
+  var g=c?'<line x1="'+P+'" x2="'+(W-P)+'" y1="'+ys(c.goal)+'" y2="'+ys(c.goal)+'" stroke="#c8b6ff" stroke-dasharray="4 4"/>':'';
+  return '<svg viewBox="0 0 '+W+' '+H+'" width="100%" style="margin-top:8px">'+g+'<polyline points="'+pts+'" fill="none" stroke="#a891d4" stroke-width="2.5" stroke-linejoin="round"/>'+ser.map(function(x,i){return '<circle cx="'+xs(i)+'" cy="'+ys(x[1])+'" r="3.5" fill="#a891d4"/>'}).join('')+'</svg>';
+}
+function setupView(first){
+  var p=S.p||{name:'',h:160,w:60,age:35,goal:52,act:1.3,start:ymd(new Date())};
+  var s=(first?'<div class="wrap"><div class="top"><div><div class="d">처음 한 번만</div><div class="big">내 정보 <em>입력</em></div></div></div><div class="msg">휴대폰 안에만 저장돼요. 나중에 언제든 바꿀 수 있어요.</div>':'')+'<div class="card"><h3>내 정보</h3>'+
+  '<label class="f">이름 (선택)</label><input id="p_name" type="text" value="'+esc(p.name||'')+'">'+
+  '<div class="two"><div><label class="f">키 (cm)</label><input id="p_h" type="number" inputmode="decimal" value="'+p.h+'"></div><div><label class="f">나이</label><input id="p_age" type="number" inputmode="numeric" value="'+p.age+'"></div></div>'+
+  '<div class="two"><div><label class="f">현재 체중 (kg)</label><input id="p_w" type="number" inputmode="decimal" step="0.1" value="'+p.w+'"></div><div><label class="f">목표 체중 (kg)</label><input id="p_goal" type="number" inputmode="decimal" step="0.1" value="'+p.goal+'"></div></div>'+
+  '<label class="f">평소 활동량</label><select id="p_act"><option value="1.2"'+(p.act==1.2?' selected':'')+'>거의 앉아서 지내요</option><option value="1.3"'+(p.act==1.3?' selected':'')+'>가볍게 움직여요</option><option value="1.4"'+(p.act==1.4?' selected':'')+'>꽤 많이 움직여요</option></select>'+
+  '<label class="f">갑상선</label><select id="p_thy"><option value="0"'+(!p.thy?' selected':'')+'>해당 없음</option><option value="1"'+(p.thy?' selected':'')+'>갑상선 수술/이상이 있어요 (약 복용 포함)</option></select>'+
+  '<label class="f">시작일</label><input id="p_start" type="text" value="'+p.start+'" placeholder="2026-12-07">'+
+  '<button class="btn full" data-a="savep" style="margin-top:14px">저장</button></div>';
+  if(!first){var c=calc();
+    if(c){s+='<div class="card"><h3>목표 현실 점검</h3><ul class="t"><li>현재 BMI '+c.bmi.toFixed(1)+'</li><li>목표 체중은 BMI 19 미만으로는 잡지 않아요('+c.goal.toFixed(1)+'kg 기준).</li><li>건강하게 빼는 속도는 주 0.25~0.5kg 정도예요(체중의 약 0.5~0.7%). 목표까지 약 <b>'+c.wk+'주</b>.</li><li><b>1년 안 현실 목표: 약 '+c.yearTarget+'kg</b> (체중의 최대 15% 정도). 그 뒤는 유지·라인 다듬기예요.</li></ul><p class="hint" style="margin-top:8px">사람마다 달라서 ‘몇 개월 안에 꼭’ 이라고 약속할 수는 없어요. 대신 습관을 쌓으면 방향은 반드시 따라와요.</p></div>'}
+    s+='<div class="card"><h3>주의</h3><p class="hint" style="margin:6px 0 0">이 앱은 일반적인 건강 가이드예요. 진단·치료를 대신하지 않아요. 임신·수유 중이거나 통증·지병이 있으면 의사와 먼저 상의해요. 갑상선 수술 이력이 있으니 이 계획을 주치의에게 한 번 보여 주고 시작하세요.</p></div>';
+  }
+  return first?s+'</div>':s;
+}
+function num(id){return parseFloat(($('#'+id)||{}).value)}
+document.addEventListener('click',function(e){
+  var el=e.target.closest('[data-a]');if(!el)return;
+  var a=el.getAttribute('data-a'),v=el.getAttribute('data-v');
+  if(a==='ref'){sheet=v;render();return}
+  else if(a==='close'){if(e.target.closest('.sheet')&&!el.classList.contains('btn')&&a!=='close')return;sheet=null;render();return}
+  else if(a==='keep'){return}
+  if(a==='tab'){tab=v;render();window.scrollTo(0,0)}
+  else if(a==='sub'){sub=v;render()}
+  else if(a==='fs'){fsI=(fsI+1)%4;try{localStorage.setItem('lite_fs',fsI)}catch(x){}applyFs();render()}
+  else if(a==='med'){var dm=day(ymd(new Date()));dm.med=!dm.med;save();render()}
+  else if(a==='chk'){var d=day(ymd(new Date()));d.c[v]=!d.c[v];save();render()}
+  else if(a==='savewt'){var w=num('wt');if(!(w>20&&w<300)){toast('몸무게를 확인해 주세요');return}day(ymd(new Date())).wt=w;save();render();toast('저장했어요')}
+  else if(a==='savewa'){var wa=num('wa');if(!(wa>30&&wa<200)){toast('허리둘레를 확인해 주세요');return}S.waist[ymd(new Date())]=wa;save();render();toast('저장했어요')}
+  else if(a==='savep'){
+    var h=num('p_h'),w2=num('p_w'),g=num('p_goal'),ag=num('p_age'),st=($('#p_start').value||'').trim();
+    if(!(h>120&&h<220)||!(w2>30&&w2<250)||!(g>30&&g<250)||!(ag>14&&ag<100)){toast('숫자를 다시 확인해 주세요');return}
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(st))st=ymd(new Date());
+    S.p={name:$('#p_name').value.trim(),h:h,w:w2,goal:g,age:ag,act:parseFloat($('#p_act').value),thy:$('#p_thy').value==='1',start:st};
+    save();tab='today';render();toast('저장했어요');
+  }
+  else if(a==='exp'){var t=JSON.stringify(S);if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){toast('복사했어요. 메모에 붙여 두세요')},function(){prompt('복사하세요',t)});else prompt('복사하세요',t)}
+  else if(a==='imp'){var t2=prompt('복사해 둔 기록을 붙여넣으세요');if(!t2)return;try{var o=JSON.parse(t2);if(!o||!o.days)throw 0;S=o;save();render();toast('복원했어요')}catch(x){toast('형식이 맞지 않아요')}}
+});
+document.addEventListener('focusin',function(e){if(/INPUT|SELECT/.test(e.target.tagName))document.body.classList.add('kb')});
+document.addEventListener('focusout',function(){setTimeout(function(){var t=document.activeElement;if(!t||!/INPUT|SELECT/.test(t.tagName))document.body.classList.remove('kb')},100)});
+render();
+})();
+</script>
+</body>
+</html>
