@@ -153,6 +153,7 @@ input[type=time],input[type=number],input[type=text]{
 .ladl{list-style:none;margin:8px 0 0;padding:0}.ladl li{display:flex;justify-content:space-between;gap:8px;padding:5px 0;font-size:13px}
 .ladl li.ok{color:var(--sub)}.ladl li.lk{color:var(--sub);opacity:.55}.ladl li.cur{color:var(--volt);font-weight:800}
 .ladl small{font-size:11px;white-space:nowrap}
+.pmv{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:14px}.pmv span{color:var(--volt);font-weight:800;text-align:right}
 .card.ladup{border-color:var(--volt)}
 .pr{display:flex;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
 .pr:first-of-type{border-top:0}
@@ -342,7 +343,7 @@ var LAD = {
     { n: '넓게 잡은 턱걸이', up: 10, tip: '어깨너비의 1.5배로 잡아 등 바깥쪽에 집중' },
     { n: '아처 턱걸이', up: 6, one: 1, tip: '한 팔 쪽으로 몸을 끌어올려요. 한쪽 기준 개수' } ] }
 };
-var LAD_HITS = 2, LAD_MINDAY = 14;
+var LAD_HITS = 2, LAD_GAP = 14;
 function ladMap() { try { return JSON.parse(localStorage.getItem('qb_lad') || '{}') || {}; } catch (e) { return {}; } }
 function stepAt(k, i) {
   var h = ladMap()[k] || [], s = LAD[k].def;
@@ -351,8 +352,12 @@ function stepAt(k, i) {
 }
 function stepNow(k) { return stepAt(k, idxOf(effToday())); }
 function stepName(k, i) { return LAD[k].s[stepAt(k, i)].n; }
+function ladLast(k) { var h = ladMap()[k] || []; return h.length ? h[h.length - 1] : null; }
+function ladTarget(k) { var l = ladLast(k); return l ? l[1] : LAD[k].def; }
 function setStep(k, st) {
   var m = ladMap(), t = Math.max(idxOf(effToday()), 0);
+  /* 오늘 개수를 이미 적었으면 그 기록은 이전 동작의 것이므로 내일부터 바꾼다 */
+  if (rec[t] && Number(rec[t][k]) > 0 && !(m[k] || []).some(function (x) { return x[0] === t; })) t = t + 1;
   m[k] = (m[k] || []).filter(function (x) { return x[0] < t; });
   m[k].push([t, st]);
   try { localStorage.setItem('qb_lad', JSON.stringify(m)); } catch (e) {}
@@ -366,16 +371,19 @@ function ladHits(k) {
 function ladReady(k) {
   var st = stepNow(k), t = idxOf(effToday());
   if (st >= LAD[k].s.length - 1) return false;
-  if (t < LAD_MINDAY) return false;
+  var l = ladLast(k);
+  if (l && (l[0] > t || t - l[0] < LAD_GAP)) return false;
   var z = snoozeMap()[k];
   if (z != null && t < z) return false;
-  return ladHits(k) >= LAD_HITS;
+  if (ladHits(k) >= LAD_HITS) return true;
+  for (var j = 0; j <= t; j++) if (rec[j] && stepAt(k, j) === st && (Number(rec[j][k]) || 0) >= LAD[k].s[st].up * 1.2) return true;
+  return false;
 }
 function ladderHtml() {
   var h = '';
   EX.forEach(function (e) {
     var L = LAD[e.k], cur = stepNow(e.k), hits = ladHits(e.k);
-    h += '<div class="lad"><div class="ladh"><b>' + esc(L.p) + '</b><span class="small muted">' + (cur + 1) + '/' + L.s.length + '단계</span>' +
+    h += '<div class="lad"><div class="ladh"><b>' + esc(L.p) + '</b><span class="small muted">' + (cur + 1) + '/' + L.s.length + '단계' + (ladTarget(e.k) !== cur ? ' · 내일부터 ' + (ladTarget(e.k) + 1) + '단계' : '') + '</span>' +
       '<span class="ladb"><button data-a="laddown" data-k="' + e.k + '"' + (cur ? '' : ' disabled') + '>▼</button><button data-a="ladup" data-k="' + e.k + '"' + (cur < L.s.length - 1 ? '' : ' disabled') + '>▲</button></span></div><ol class="ladl">';
     L.s.forEach(function (x, n) {
       var cls = n < cur ? 'ok' : (n === cur ? 'cur' : 'lk');
@@ -388,26 +396,30 @@ function ladderHtml() {
   return h;
 }
 function ladPromptHtml() {
-  var out = '';
-  EX.forEach(function (e) {
-    if (!ladReady(e.k)) return;
+  var out = '', t0 = idxOf(effToday());
+  if (restFirst()) return '';
+  if (EX.some(function (e) { var l = ladLast(e.k); return l && t0 - l[0] < 7; })) return '';
+  var over = function (k) { var st = stepNow(k), b = 0; for (var j = 0; j <= t0; j++) if (rec[j] && stepAt(k, j) === st) b = Math.max(b, +rec[j][k] || 0); return b / LAD[k].s[st].up; };
+  EX.filter(function (e) { return ladReady(e.k); }).sort(function (a, b) { return over(b.k) - over(a.k); }).slice(0, 1).forEach(function (e) {
     var L = LAD[e.k], cur = stepNow(e.k), nx = L.s[cur + 1];
     out += '<div class="card ladup"><h3>다음 단계로 올라갈 때예요 <span class="tag">' + esc(L.p) + '</span></h3>' +
-      '<p class="hint">' + esc(L.s[cur].n) + ' ' + L.s[cur].up + '개를 ' + LAD_HITS + '번 넘겼어요. 이제 개수를 늘리는 것보다 동작을 바꾸는 게 근육에 더 효과적이에요.' + ev('load') + '</p>' +
+      '<p class="hint">' + esc(L.s[cur].n) + '는 목표 ' + L.s[cur].up + '개를 넘겼어요. 이제 개수를 늘리는 것보다 동작을 바꾸는 게 근육에 더 효과적이에요.' + ev('load') + '</p>' +
       '<p style="margin:8px 0 2px;font-weight:800">다음: ' + esc(nx.n) + '</p><p class="small muted" style="margin:0 0 10px">' + esc(nx.tip) + '. 처음엔 개수가 확 줄어드는 게 정상이에요.</p>' +
       '<div class="bedrow"><button class="btn" style="flex:1" data-a="ladup" data-k="' + e.k + '">올라가기</button><button class="btn ghost" style="flex:1" data-a="ladz" data-k="' + e.k + '">1주 뒤에</button></div></div>';
   });
   return out;
 }
 var ACC = [
+  { w: 3, p: '엉덩이', n: '한 발 힙브릿지', d: '누워서 한 발로 엉덩이 들어올리기. 운동 끝에 2세트' },
   { w: 9, p: '어깨', n: '파이크 팔굽혀펴기', d: '엉덩이를 높이 들고 머리를 바닥 쪽으로. 운동A 끝에 2세트' },
-  { w: 9, p: '엉덩이', n: '한 발 힙브릿지', d: '누워서 한 발로 엉덩이 들어올리기. 운동B 끝에 2세트' },
+  
   { w: 9, p: '코어', n: '할로우 홀드', d: '누워서 팔다리를 들고 등을 바닥에 붙인 채 20~40초' },
   { w: 18, p: '코어', n: '철봉 매달려 무릎 올리기', d: '턱걸이 바에 매달려 무릎을 가슴 쪽으로' },
   { w: 18, p: '뒷다리', n: '노르딕 컬(보조)', d: '발을 소파 밑에 걸고 천천히 앞으로 내려가기. 손으로 받쳐요' },
   { w: 18, p: '어깨', n: '벽 물구나무 버티기', d: '벽에 발을 대고 20~30초. 어깨가 아프면 건너뛰기' }
 ];
-function accHtml(wk) {
+function accHtml(wk0) {
+  var wk = planWeek();
   var open = ACC.filter(function (a) { return wk >= a.w; }), nxt = ACC.filter(function (a) { return wk < a.w; })[0];
   var h = '';
   if (!open.length) h += '<p class="hint" style="margin:8px 0 0">지금은 기본 3가지에만 집중해요. 보조 운동은 <b>' + nxt.w + '주차</b>에 열려요.</p>';
@@ -426,17 +438,156 @@ var LEVELS = [
 var PHASES = [
   { n: '1단계 습관 만들기', a: 1, b: 8, goal: '운동 습관을 고정하고 자세를 익힌다',
     todo: ['주 3회, 하루 걸러, 15~20분', '운동A와 B를 번갈아, 각 3세트, 한계 1~2개 전까지', '세트 사이 90초~2분 쉬기', '단백질 100g에서 110g까지 올리기', '취침 1시 30분 전후 고정, 아침 햇빛 10분'],
-    std: '팔굽 15개, 스쿼트 20개, 턱걸이 4개' },
-  { n: '2단계 근력 올리기', a: 9, b: 17, goal: '부하를 올려 근력을 키운다',
-    todo: ['주 3~4회, 30분', '단계표대로 동작 올리기, 근육 부위당 주 10세트 안팎', '모든 세트는 한계 1~2개 전까지', '단백질 110~120g, 하루 200~300kcal 더 먹기'],
-    std: '체중 68~69kg, 팔굽 30개, 턱걸이 6개' },
+    std: '누적 운동 16회, 발 올린 팔굽혀펴기와 불가리안 스플릿 스쿼트로 올라가기' },
+  { n: '2단계 근력 올리기', a: 9, b: 17, goal: '더 어려운 동작으로 근력을 키운다',
+    todo: ['주 3회, 30분', '단계표대로 동작 올리기, 근육 부위당 주 10세트 안팎', '모든 세트는 한계 1~2개 전까지', '단백질 110~120g, 하루 200~300kcal 더 먹기'],
+    std: '누적 운동 40회, 턱걸이 10개, 체중 69kg 안팎' },
   { n: '3단계 몸 키우기', a: 18, b: 35, goal: '가슴, 등, 어깨, 하체를 키운다',
     todo: ['주 4회, 40~45분', '상체·하체 분할', '보조 운동 추가, 정체되면 배낭에 책 넣고 하기', '단백질 110~130g'],
-    std: '체중 69~71kg, 팔굽 40개, 턱걸이 8개' },
+    std: '누적 운동 90회, 넓게 잡은 턱걸이 10개, 체중 70~71kg' },
   { n: '4단계 선명하게 다듬기', a: 36, b: 52, goal: '근육은 지키고 체지방을 줄인다',
-    todo: ['주 4~5회, 45분', '걷기 30분 주 3회 추가', '단백질 120~130g 유지', '하루 200~300kcal만 줄이기'],
+    todo: ['주 4회, 45분', '걷기 30분 주 3회 추가', '단백질 120~130g 유지', '하루 200~300kcal만 줄이기'],
     std: '허리둘레 감소, 가슴·팔 둘레 유지' }
 ];
+
+/* ---------- 시기별 계획 ---------- */
+var NEED = [0, 16, 40, 90], PERWK = [3, 3, 4, 4], SETS = [3, 4, 4, 3];
+var EASY = [8, 17, 26, 35, 44];
+var MILES = [
+  [1, '시작 사진 3장, 허리·가슴 재기', '몸은 매일 보면 변화가 안 보여요. 비교할 시작점을 남겨요.'],
+  [2, '철봉과 의자 안전 확인', '철봉이 흔들리지 않는지, 의자가 밀리지 않는지 확인해요.'],
+  [3, '엉덩이 보조 운동 시작', '한 발 힙브릿지 2세트를 운동 끝에 붙여요.'],
+  [4, '첫 달 사진', '첫날과 같은 장소, 같은 조명에서 찍어요. 이때는 힘이 먼저 늘어요.'],
+  [8, '가벼운 주', '세트를 절반으로 줄여요. 쌓인 피로를 털어요. 효과의 근거는 약하지만 오래 하는 데 도움이 돼요.'],
+  [9, '2단계: 세트 늘리기', '동작마다 4세트, 어깨·코어 보조 운동을 더해요.'],
+  [13, '3개월 사진과 둘레', '옷 핏이 달라질 때예요. 체중보다 사진으로 봐요.'],
+  [17, '가벼운 주', '3단계 들어가기 전에 회복해요.'],
+  [18, '3단계: 상체·하체 나누기', '주 4회. 운동A는 상체, 운동B는 하체로 바뀌어요.'],
+  [26, '반년 점검, 가벼운 주', '사진·둘레를 첫날과 비교하고 남은 반년 목표를 정해요.'],
+  [35, '가벼운 주', '키우기를 마무리하고 다듬기로 넘어가요.'],
+  [36, '4단계: 다듬기', '하루 200~300kcal만 줄이고 걷기를 더해요.'],
+  [44, '가벼운 주', '덜 먹는 시기라 회복을 더 챙겨요.'],
+  [52, '완주 사진', '첫날 사진과 나란히 놓아요.']
+];
+function calWeek() { return Math.min(Math.floor(Math.max(idxOf(effToday()), 0) / 7) + 1, 52); }
+function workCount() { var n = 0; for (var q in rec) if (isWork(rec[q].type)) n++; return n; }
+function phaseNow() {
+  var w = calWeek(), n = workCount(), p = 0;
+  for (var q = 1; q < 4; q++) if (w >= PHASES[q].a && n >= NEED[q]) p = q; else break;
+  return p;
+}
+/* 운동을 덜 했으면 달력이 아니라 현재 단계의 마지막 주차로 본다 */
+function planWeek() { return Math.min(calWeek(), PHASES[phaseNow()].b); }
+function held() { var p = phaseNow(); return p < 3 && calWeek() >= PHASES[p + 1].a; }
+function lastWork(t) { for (var j = t; j >= 0; j--) if (rec[j] && isWork(rec[j].type)) return j; return -1; }
+function cntWork(a, b) { var n = 0; for (var j = Math.max(a, 0); j <= b; j++) if (rec[j] && isWork(rec[j].type)) n++; return n; }
+function easyWeek() { return EASY.indexOf(calWeek()) >= 0; }
+function lastWeight() { var w = D.weeks.filter(function (x) { return x.weight != null; }); return w.length ? w[w.length - 1].weight : D.startWeight; }
+function protGoal() { return Math.round(lastWeight() * 1.6 / 5) * 5; }
+
+function moodAvg() { var t = idxOf(effToday()), a = []; for (var j = Math.max(0, t - 6); j <= t; j++) if (rec[j] && rec[j].mood) a.push(+rec[j].mood); return a.length >= 3 ? a.reduce(function (x, y) { return x + y; }, 0) / a.length : 5; }
+function restFirst() { var t = idxOf(effToday()), l = lastWork(t); return easyWeek() || moodAvg() <= 2.3 || (l >= 0 && t - l >= 7); }
+/* 오늘 무엇을 할지 */
+function todayPick(t) {
+  var r = rec[t] || {}, p = phaseNow();
+  if (r.type) return { type: r.type, why: '' };
+  var l = lastWork(t - 1), gap = l < 0 ? 99 : t - l, nx = l >= 0 && rec[l].type === '운동A' ? '운동B' : '운동A';
+  if (l < 0) return { type: '운동A', why: '첫 운동이에요.' };
+  if (gap >= 7) return { type: nx, back: 1, why: gap + '일 만이에요. 세트를 줄여서 가볍게 돌아와요. 이걸로 충분해요.' };
+  var mon = t - (dowOf(pd(D.start) + t) + 6) % 7, done = cntWork(mon, t - 1);
+  if (done >= PERWK[p]) return { type: '쉼', why: '이번 주 ' + PERWK[p] + '회를 다 채웠어요. 쉬는 동안 근육이 자라요.' };
+  if (gap === 1 && (p < 2 || (rec[t - 2] && isWork(rec[t - 2].type)))) return { type: '쉼', why: '어제 운동했으니 오늘은 쉬거나 20~30분 걸어요.' };
+  return { type: nx, why: '지난번이 ' + rec[l].type + '였으니 오늘은 ' + nx + '예요.' };
+}
+function movesFor(type, t, back) {
+  var p = phaseNow(), pw = planWeek(), n = SETS[p], r = rec[t] || {}, light = back || easyWeek();
+  if (pw <= 1) n = 2;
+  if (light) n = Math.max(1, Math.floor(n / 2));
+  var slow = type === '운동B' && p < 2;
+  function main(k) {
+    var o = LAD[k].s[stepAt(k, t)], b = bestBefore(k, t), q;
+    if (!b) q = '자세가 무너지기 2~3개 전까지';
+    else { var lo = Math.max(1, Math.round(b * (slow ? 0.5 : 0.7))), hi = Math.max(lo, Math.round(b * (slow ? 0.7 : 0.9))); q = (lo === hi ? lo : lo + '~' + hi) + '개'; }
+    return [o.n + (o.one ? ' (한쪽씩)' : ''), n + '세트 × ' + q];
+  }
+  var out, e = light ? 1 : 2;
+  if (p >= 2) out = type === '운동A'
+    ? [main('push'), main('pull'), ['파이크 팔굽혀펴기', e + '세트 × 6~12개'], ['할로우 홀드', e + '세트 × 20~40초']]
+    : [main('squat'), ['한 발 힙브릿지 (한쪽씩)', (e + 1) + '세트 × 10~15개'], ['노르딕 컬 (손으로 받치기)', e + '세트 × 3~6개'], ['한 발 까치발 들기 (한쪽씩)', e + '세트 × 12~20개']];
+  else {
+    out = [main('push'), main('squat'), main('pull')];
+    if (pw >= 3) out.push(['한 발 힙브릿지 (한쪽씩)', e + '세트 × 10~15개']);
+    if (p >= 1) out.push(type === '운동A' ? ['파이크 팔굽혀펴기', e + '세트 × 6~12개'] : ['할로우 홀드', e + '세트 × 20~40초']);
+  }
+  return { list: out, slow: slow, light: light };
+}
+function progHtml(t) {
+  var k = todayPick(t), h = '<div class="card prog"><h3>오늘 할 것 <span class="tag">' + esc(k.type) + '</span></h3>';
+  if (k.why) h += '<p class="hint">' + esc(k.why) + '</p>';
+  if (isWork(k.type)) {
+    var m = movesFor(k.type, t, k.back), tired = (rec[t] && rec[t].mood && rec[t].mood <= 2);
+    h += m.list.map(function (x) { return '<div class="pmv"><b>' + esc(x[0]) + '</b><span>' + esc(x[1]) + '</span></div>'; }).join('');
+    var nt = [];
+    if (m.light) nt.push(k.back ? '복귀하는 날이라 세트를 줄였어요.' : '가벼운 주라 세트를 절반으로 줄였어요.');
+    if (tired) nt.push('컨디션이 낮으면 동작마다 1세트씩 빼도 돼요.');
+    nt.push(m.slow ? '오늘은 천천히 하는 날. 3초에 내려오고 개수 욕심은 내지 않아요.' : '세트마다 1~2개 남기고 멈춰요.');
+    nt.push('세트 사이 2분. 관절이 찌르듯 아프면 그 동작은 빼요.');
+    h += '<p class="small muted" style="margin:10px 0 0">' + nt.map(esc).join(' ') + '</p>';
+  } else h += '<p class="small muted" style="margin:0">단백질 ' + protGoal() + 'g과 취침만 챙기면 오늘은 성공이에요.' + (phaseNow() === 3 ? ' 걷기 30분을 주 3회 더해요.' : '') + '</p>';
+  return h + '</div>';
+}
+
+/* 기록을 보고 고르는 제안. 급한 순서로 최대 3개 */
+function adviceList() {
+  var t = idxOf(effToday()), p = phaseNow(), w = calWeek(), out = [], l = lastWork(t);
+  var add = function (a, b) { out.push([a, b]); };
+  if (l >= 0 && t - l >= 7) add('다시 시작', '마지막 운동이 ' + (t - l) + '일 전이에요. 오늘은 1~2세트만 해도 돼요.');
+  var md = [], bd = [];
+  for (var j = Math.max(0, t - 6); j <= t; j++) { var r = rec[j]; if (!r) continue; if (r.mood) md.push(+r.mood); var b = bedMin(r.bed); if (b != null) bd.push(b); }
+  var av = function (a) { return a.reduce(function (x, y) { return x + y; }, 0) / a.length; };
+  if (md.length >= 3 && av(md) <= 2.3) add('회복 먼저', '일주일 컨디션이 평균 ' + av(md).toFixed(1) + '점이에요. 이번 주는 세트를 하나씩 줄이고 잠을 늘려요.');
+    if (held()) add('다음 단계 조건', '달력으로는 ' + PHASES[p + 1].n + ' 시기지만, 운동 ' + NEED[p + 1] + '회를 채우면 넘어가요. 지금 ' + workCount() + '회예요.');
+  if (t >= 14 && cntWork(t - 13, t) < 4 && !(l >= 0 && t - l >= 7)) add('횟수부터', '최근 2주 운동이 ' + cntWork(t - 13, t) + '회예요. 강도보다 주 ' + PERWK[p] + '회를 먼저 맞춰요.');
+  var ws = D.weeks.filter(function (x) { return x.weight != null && x.w <= w; });
+  var A = ws[Math.max(0, ws.length - 5)], Z = ws[ws.length - 1];
+  if (A && Z && Z.w - A.w >= 3) {
+    var rt = (Z.weight - A.weight) / (Z.w - A.w), rs = (rt > 0 ? '+' : '') + rt.toFixed(2) + 'kg';
+    if (p < 3 && rt > 0.35) add('먹는 양 줄이기', '체중이 주당 ' + rs + '로 빨리 늘고 있어요. 밥 반 공기(약 150kcal)를 줄여요.');
+    else if ((p === 1 || p === 2) && rt < 0.05) add('먹는 양 늘리기', '체중이 주당 ' + rs + '로 거의 안 늘어요. 하루 200kcal쯤(밥 한 공기가 조금 안 되게) 더 먹어요.');
+    else if (p === 3 && rt < -Z.weight * 0.007) add('천천히 빼기', '주당 ' + rs + '는 빨라요. 근육이 같이 빠지지 않게 조금 더 먹어요.');
+    else if (p === 3 && rt > -0.05) add('조금 덜 먹기', '체중이 주당 ' + rs + '예요. 하루 200kcal를 줄여요. 단백질은 그대로요.');
+  }
+  var wa = D.weeks.filter(function (x) { return x.waist != null && x.w <= w; });
+  if (p < 3 && wa.length >= 2 && wa[wa.length - 1].waist - wa[0].waist >= 3) add('허리 확인', '허리가 처음보다 ' + (wa[wa.length - 1].waist - wa[0].waist).toFixed(1) + 'cm 늘었어요. 한 달은 더 먹지 말고 유지해요.');
+  if (!restFirst() && cntWork(t - 27, t) >= 8) EX.forEach(function (e) {
+    var st = stepAt(e.k, t), bo = 0, bn = 0, c = 0;
+    for (var j = 0; j <= t; j++) { if (!rec[j] || stepAt(e.k, j) !== st) continue; var v = +rec[j][e.k] || 0; if (!v) continue; if (j < t - 27) bo = Math.max(bo, v); else { bn = Math.max(bn, v); c++; } }
+    if (bo && c >= 4 && bn <= bo && !ladReady(e.k)) add('정체 풀기', LAD[e.k].s[st].n + '가 4주째 ' + bo + '개예요. 세트를 하나 더하거나' + (e.k === 'squat' ? ' 배낭에 책을 넣고 해요.' : ' 3초에 내려오며 해요.'));
+  });
+  if (bd.length >= 3 && av(bd) > 1560) add('30분만 일찍', '일주일 평균 취침이 ' + hhmm(Math.round(av(bd))) + '예요. 오늘 30분만 당겨요.');
+  var cw = D.weeks[w - 1] || {};
+  if (cw.weight == null) add('이번 주 체중 재기', '아침 공복에 재서 몸 탭에 적어요. 먹는 양 제안이 이 숫자로 나와요.');
+  else if (w > 1 && (!wa.length || w - wa[wa.length - 1].w >= 4)) add('허리·가슴 재기', '4주에 한 번 재요. 체중만으로는 근육인지 살인지 알 수 없어요.');
+  return out;
+}
+function adviceHtml() {
+  var w = calWeek(), ms = MILES.filter(function (m) { return m[0] === w && (w < 9 || [9, 18, 36].indexOf(w) < 0 || !held()); })[0], a = adviceList();
+  var h = '<div class="card"><h3>지금 시기의 제안 <span class="tag off">' + w + '주차</span></h3><ul class="t">';
+  if (ms) h += '<li><b>' + esc(ms[1]) + '</b><br>' + esc(ms[2]) + '</li>';
+  a.slice(0, ms ? 2 : 3).forEach(function (x) { h += '<li><b>' + esc(x[0]) + '</b><br>' + esc(x[1]) + '</li>'; });
+  if (!ms && !a.length) h += '<li>지금 고칠 건 없어요. 하던 대로 이어 가요.</li>';
+  return h + '</ul></div>';
+}
+function roadHtml() {
+  var p = phaseNow(), w = calWeek();
+  var h = '<div class="card"><h3>1년 계획 <span class="tag">' + w + '/52주</span></h3><p class="hint">달력과 운동 횟수를 둘 다 채우면 다음 단계로 넘어가요.</p><ol class="ladl">';
+  PHASES.forEach(function (x, n) {
+    h += '<li class="' + (n < p ? 'ok' : n === p ? 'cur' : 'lk') + '"><span>' + (n < p ? '✓ ' : '') + esc(x.n) + '</span><small>' + x.a + '~' + x.b + '주' + (n > p ? ' · 운동 ' + NEED[n] + '회부터' : '') + '</small></li>';
+  });
+  h += '</ol><p class="small muted" style="margin:10px 0 0">다가오는 일</p><ul class="t">';
+  MILES.filter(function (m) { return m[0] >= w; }).slice(0, 4).forEach(function (m) { h += '<li><b>' + m[0] + '주차' + (m[0] === w ? ' (이번 주)' : '') + '</b> ' + esc(m[1]) + '</li>'; });
+  return h + '</ul></div>';
+}
 
 var MSGS = [
   '시작이 제일 힘듭니다. 3분만 해도 오늘은 성공입니다.',
@@ -732,7 +883,7 @@ function renderToday() {
     '<div class="stats">' +
     '<div class="stat hot"><div class="v">🔥 ' + c.streak + '</div><div class="k">연속 기록일</div></div>' +
     '<div class="stat vo"><div class="v">' + c.xp + '</div><div class="k">XP · ' + esc(LEVELS[c.lv].n) + '</div></div>' +
-    '<div class="stat"><div class="v">' + wkd.works + '/3</div><div class="k">이번 주 운동</div></div>' +
+    '<div class="stat"><div class="v">' + wkd.works + '/' + PERWK[phaseNow()] + '</div><div class="k">이번 주 운동</div></div>' +
     '<div class="stat"><div class="v">' + c.workouts + '</div><div class="k">누적 운동</div></div></div></div>';
 
   h += '<div class="msg">' + esc(dailyMsg(c, i)) + '</div>';
@@ -742,7 +893,7 @@ function renderToday() {
 
   h += '<div class="week">' + wkd.html + '</div>';
 
-  if (isToday) h += ladPromptHtml();
+  if (isToday) h += progHtml(i) + ladPromptHtml() + adviceHtml();
 
   /* 1. 운동 종류 */
   h += '<div class="card"><h3>1. 오늘 뭐 했나요 <span class="tag' + (r.type ? '' : ' off') + '">' + (r.type ? '완료' : '선택') + '</span></h3>' +
@@ -766,7 +917,8 @@ function renderToday() {
         '<div class="exr"><button class="sb" data-a="dec" data-k="' + e.k + '">−</button>' +
         '<div class="num' + (isNB ? ' pr' : '') + '">' + v + '</div>' +
         '<button class="sb pl" data-a="inc" data-k="' + e.k + '" data-n="1">+1</button>' +
-        '<button class="sb pl" data-a="inc" data-k="' + e.k + '" data-n="5">+5</button></div></div>';
+        '<button class="sb pl" data-a="inc" data-k="' + e.k + '" data-n="5">+5</button>' +
+        (e.k === 'squat' ? '<button class="sb pl" data-a="inc" data-k="squat" data-n="10">+10</button>' : '') + '</div></div>';
     });
     h += '</div>';
   }
@@ -823,7 +975,7 @@ function renderSeason() {
   var c = calc();
   var i = Math.max(idxOf(effToday()), 0);
   var wk = Math.min(Math.floor(i / 7) + 1, 52);
-  var ph = PHASES.filter(function (p) { return wk >= p.a && wk <= p.b; })[0] || PHASES[3];
+  var ph = PHASES[phaseNow()];
   var L = LEVELS[c.lv], N = c.next;
   var pct = N ? Math.round((c.xp - L.x) / (N.x - L.x) * 100) : 100;
 
@@ -834,6 +986,7 @@ function renderSeason() {
     '<div class="small muted">' + c.xp + ' XP' + (N ? ' · 다음 ' + esc(N.n) + '까지 ' + (N.x - c.xp) + ' XP' : ' · 최고 레벨') + '</div></div></div>' +
     '<div class="bar"><i style="width:' + pct + '%"></i></div></div>';
 
+  h += roadHtml();
   h += '<div class="card"><h3>' + esc(ph.n) + '<span class="tag">' + wk + '주차</span></h3>' +
     '<p class="hint">' + esc(ph.goal) + '</p>' +
     '<ul class="plist">' + ph.todo.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' +
@@ -856,7 +1009,7 @@ function renderSeason() {
   h += '</div><p class="small muted" style="margin-top:6px">최근 14일 (밝은색 운동, 중간색 쉼·걷기)</p></div>';
 
   h += '<div class="card"><h3>맨몸 단계표 <span class="tag">개수보다 동작</span></h3>' +
-    '<p class="hint">목표 개수를 ' + LAD_HITS + '번 넘기면 다음 동작을 알려 드려요. 처음 2주는 자세만 익혀요.' + ev('load') + ev('pushup') + '</p>' + ladderHtml() + '</div>';
+    '<p class="hint">목표 개수를 ' + LAD_HITS + '번 넘기면 다음 동작을 알려 드려요. 크게 넘기면 한 번 만에 알려 드리고, 한 주에 한 동작만 올려요.' + ev('load') + ev('pushup') + '</p>' + ladderHtml() + '</div>';
 
   h += '<div class="card"><h3>나의 최고 기록 <span class="tag">지금 단계</span></h3><div style="margin-top:8px">';
   EX.forEach(function (e) {
@@ -1094,7 +1247,7 @@ function renderLog(){
   var prs=c.prs.slice(-6).reverse(),NM={push:'팔굽혀펴기',squat:'스쿼트',pull:'턱걸이'};
   h+='<div class="card"><h3>최고 기록 갱신 <span class="tag">NEW BEST</span></h3>'+(prs.length?'<ul class="t">'+prs.map(function(x){return '<li>'+dateOf(x.i).slice(5).replace('-','/')+' · <b>'+esc(LAD[x.k].s[x.s].n)+' '+x.v+'개</b></li>'}).join('')+'</ul>':'<p class="hint" style="margin:8px 0 0">아직 없어요. 지난번보다 1개만 더 하면 여기에 올라와요.</p>')+'</div>';
   /* 10. 다음 목표 */
-  var wk=Math.floor(t/7)+1,ph=PHASES.filter(function(p){return wk>=p.a&&wk<=p.b})[0]||PHASES[3];
+  var wk=Math.floor(t/7)+1,ph=PHASES[phaseNow()];
   h+='<div class="card"><h3>다음 목표</h3><ul class="t">'+EX.map(function(e){var st=stepNow(e.k),o=LAD[e.k].s[st];return '<li>'+esc(o.n)+(c.best[e.k]?' <b>'+(c.best[e.k]+1)+'개</b> (지금 최고 '+c.best[e.k]+' · '+o.up+'개를 '+LAD_HITS+'번 넘기면 다음 단계)':' <b>첫 기록 남기기</b> (새 동작이라 몇 개든 괜찮아요)')+'</li>'}).join('')+'</ul><p class="hint" style="margin:8px 0 0">'+esc(ph.n)+' 마무리 기준: '+esc(ph.std)+'</p></div>';
   /* 7. 지난 기록 */
   h+='<div class="card"><h3>지난 기록</h3><p class="hint">누르면 그날 기록을 열어 고칠 수 있어요.</p>';
@@ -1272,9 +1425,9 @@ document.addEventListener('click', function (e) {
   if (a === 'remback') { remOpenQ = false; render(); window.scrollTo(0, 0); return; }
   if (a === 'fsset') { fsI = Number(el.getAttribute('data-v')); try { localStorage.setItem('fs', fsI); } catch (x) {} applyFs(); render(); return; }
   if (a === 'ladup' || a === 'laddown') {
-    var lk = el.getAttribute('data-k'), cs = stepNow(lk), ns = cs + (a === 'ladup' ? 1 : -1);
+    var lk = el.getAttribute('data-k'), cs = ladTarget(lk), ns = cs + (a === 'ladup' ? 1 : -1);
     if (ns < 0 || ns >= LAD[lk].s.length) return;
-    setStep(lk, ns); toast((a === 'ladup' ? '단계 UP · ' : '한 단계 내림 · ') + LAD[lk].s[ns].n);
+    setStep(lk, ns); toast((a === 'ladup' ? '단계 UP · ' : '한 단계 내림 · ') + LAD[lk].s[ns].n + (stepNow(lk) === ns ? '' : ' (내일부터)'));
     if (a === 'ladup') confetti(70);
     render(); return;
   }
