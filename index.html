@@ -168,6 +168,7 @@ input[type=time],input[type=number],input[type=text]{
 .wv{padding:9px 0;border-top:1px solid var(--line)}
 .wvh{display:flex;justify-content:space-between;gap:8px;font-size:13px}.wvh span{color:var(--sub)}
 .wvb{height:8px;border-radius:5px;background:var(--card2);margin-top:6px;overflow:hidden}.wvb i{display:block;height:100%;background:var(--volt);border-radius:5px}
+.card.flash{box-shadow:0 0 0 2px var(--volt);transition:box-shadow .3s}
 .card.ladup{border-color:var(--volt)}
 .pr{display:flex;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
 .pr:first-of-type{border-top:0}
@@ -978,10 +979,10 @@ function weekDots() {
 function nextAction(r, i) {
   var q = questsFor(i);
   if (!r.type) return { a: 'timer', t1: '다음 한 가지', t2: '일단 3분만 시작', go: '▶' };
-  if (isWork(r.type) && !q[1]) return { a: 'none', t1: '다음 한 가지', t2: '운동 끝나면 개수를 눌러 기록', go: '↓' };
+  if (isWork(r.type) && !q[1]) return { a: 'jump', v: '2', t1: '다음 한 가지', t2: '세트 끝날 때마다 기록', go: '↓' };
   if (!r.protein) return { a: 'protein', t1: '다음 한 가지', t2: '단백질 챙기고 체크', go: '✓' };
-  if (!r.mood) return { a: 'none', t1: '다음 한 가지', t2: '컨디션 한 번 누르기', go: '↓' };
-  if (!r.bed) return { a: 'none', t1: '마지막 한 가지', t2: '자기 전에 지금 잡니다 누르기', go: '↓' };
+  if (!r.mood) return { a: 'jump', v: '4', t1: '다음 한 가지', t2: '컨디션 한 번 누르기', go: '↓' };
+  if (!r.bed) return { a: 'jump', v: '5', t1: '마지막 한 가지', t2: '자기 전에 지금 잡니다 누르기', go: '↓' };
   return { a: 'none', t1: '오늘 끝', t2: '다 했습니다. 내일 봐요.', go: '', done: true };
 }
 
@@ -1034,7 +1035,7 @@ function renderToday() {
   h += '<div class="msg">' + esc(dailyMsg(c, i)) + '</div>';
 
   if (na.done) h += '<div class="next done"><div><div class="t1">' + na.t1 + '</div><div class="t2">' + na.t2 + '</div></div></div>';
-  else h += '<button class="next" data-a="' + na.a + '"><div><div class="t1">' + na.t1 + '</div><div class="t2">' + na.t2 + '</div></div><div class="go">' + na.go + '</div></button>';
+  else h += '<button class="next" data-a="' + na.a + '"' + (na.v ? ' data-v="' + na.v + '"' : '') + '><div><div class="t1">' + na.t1 + '</div><div class="t2">' + na.t2 + '</div></div><div class="go">' + na.go + '</div></button>';
 
   h += '<div class="week">' + wkd.html + '</div>';
 
@@ -1607,7 +1608,14 @@ document.addEventListener('click', function (e) {
   }
   else if (a === 'protein') change({ protein: !r.protein });
   else if (a === 'mood') { var mv = Number(el.getAttribute('data-v')); change({ mood: r.mood === mv ? '' : mv }); }
-  else if (a === 'bednow') { if (r.bed) { change({ bed: '' }); toast('취침 기록을 취소했어요'); } else change({ bed: nowHHMM() }); }
+  else if (a === 'bednow') {
+    if (r.bed) { if (Date.now() - (window.__bedc || 0) < 3000) { window.__bedc = 0; change({ bed: '' }); toast('취침 기록을 취소했어요'); } else { window.__bedc = Date.now(); toast('한 번 더 누르면 취소돼요'); } }
+    else change({ bed: nowHHMM() });
+  }
+  else if (a === 'jump') {
+    var jn = el.getAttribute('data-v'), jh = [].slice.call(document.querySelectorAll('.card h3')).filter(function (x) { return x.textContent.trim().indexOf(jn + '.') === 0; })[0];
+    if (jh) { var jc = jh.closest('.card'); window.scrollTo({ top: jc.getBoundingClientRect().top + window.pageYOffset - 16, behavior: 'smooth' }); jc.classList.add('flash'); setTimeout(function () { jc.classList.remove('flash'); }, 1200); }
+  }
   else if (a === 'savebody') saveBody();
 });
 document.addEventListener('change', function (e) {
