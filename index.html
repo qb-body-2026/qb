@@ -154,6 +154,20 @@ input[type=time],input[type=number],input[type=text]{
 .ladl li.ok{color:var(--sub)}.ladl li.lk{color:var(--sub);opacity:.55}.ladl li.cur{color:var(--volt);font-weight:800}
 .ladl small{font-size:11px;white-space:nowrap}
 .pmv{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:14px}.pmv span{color:var(--volt);font-weight:800;text-align:right}
+.setrow{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.st{min-width:52px;padding:6px 8px;border-radius:12px;background:var(--card2);border:1px solid var(--line);font-size:17px;font-weight:900;color:var(--text);line-height:1.1}
+.st small{display:block;font-size:10px;font-weight:700;color:var(--sub)}
+.st.on{border-color:var(--volt);box-shadow:0 0 0 1px var(--volt) inset}
+.st.wu{opacity:.55}
+.st.add{color:var(--volt);font-size:14px}
+.st.del{font-size:12px;color:var(--sub);font-weight:700}
+.vd{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--card2);font-size:13px;line-height:1.5}
+.vd b{display:block;margin-bottom:2px;font-size:14px}
+.vd span{display:block;color:var(--sub)}
+.vd.more b{color:#e0b24f}.vd.ok b{color:#8fc49a}.vd.easy b{color:#7fb3d9}.vd.over b{color:#d77a6a}
+.wv{padding:9px 0;border-top:1px solid var(--line)}
+.wvh{display:flex;justify-content:space-between;gap:8px;font-size:13px}.wvh span{color:var(--sub)}
+.wvb{height:8px;border-radius:5px;background:var(--card2);margin-top:6px;overflow:hidden}.wvb i{display:block;height:100%;background:var(--volt);border-radius:5px}
 .card.ladup{border-color:var(--volt)}
 .pr{display:flex;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
 .pr:first-of-type{border-top:0}
@@ -527,6 +541,8 @@ function movesFor(type, t, back) {
     var o = LAD[k].s[stepAt(k, t)], b = bestBefore(k, t), q;
     if (!b) q = '자세가 무너지기 2~3개 전까지';
     else { var lo = Math.max(1, Math.round(b * (slow ? 0.5 : 0.7))), hi = Math.max(lo, Math.round(b * (slow ? 0.7 : 0.9))); q = (lo === hi ? lo : lo + '~' + hi) + '개'; }
+    var dn = setsOf(r, k), hd = hardOf(dn);
+    if (dn.length) q += ' · ' + hd.length + '/' + n + ' 완료';
     return [o.n + (o.one ? ' (한쪽씩)' : ''), n + '세트 × ' + q];
   }
   var out, e = (light || pw <= 1) ? 1 : 2, A = type === '운동A';
@@ -551,7 +567,7 @@ function progHtml(t) {
     var nt = [];
     if (m.light) nt.push(k.back ? '복귀하는 날이라 세트를 줄였어요.' : '가벼운 주라 세트를 절반으로 줄였어요.');
     if (tired) nt.push('컨디션이 낮으면 동작마다 1세트씩 빼도 돼요.');
-    nt.push(m.slow ? '오늘은 천천히 하는 날. 3초에 내려오고 개수 욕심은 내지 않아요.' : '세트마다 1~2개 남기고 멈추고, 기본 3가지의 마지막 세트만 더 못 할 때까지 해서 그 개수를 적어요.');
+    nt.push(m.slow ? '오늘은 천천히 하는 날. 3초에 내려오고 개수 욕심은 내지 않아요.' : '세트마다 1~2개 남기고 멈추고, 기본 3가지의 마지막 세트만 더 못 할 때까지 해요. 아래 기록에 세트마다 적어요.');
     nt.push('세트 사이 2분. 관절이 찌르듯 아프면 그 동작은 빼요.');
     h += '<p class="small muted" style="margin:10px 0 0">' + nt.map(esc).join(' ') + '</p>';
   } else h += '<p class="small muted" style="margin:0">단백질 ' + protGoal() + 'g과 취침만 챙기면 오늘은 성공이에요.' + (phaseNow() === 3 ? ' 걷기 30분을 주 3회 더해요.' : (planWeek() >= 9 && !restFirst() ? ' 이번 주에 아직 안 했으면 짧은 오르막 달리기를 해요. 방법은 시즌 탭 보조 운동에 있어요.' : '')) + '</p>';
@@ -588,6 +604,15 @@ function adviceList() {
   var pn = 0, pc = 0;
   for (var j2 = Math.max(0, t - 7); j2 < t; j2++) if (rec[j2] && (rec[j2].type || rec[j2].bed || rec[j2].mood)) { pc++; if (rec[j2].protein) pn++; }
   if (pc >= 4 && pn / pc < 0.6) add('단백질부터', '최근 ' + pc + '일 중 ' + pn + '일만 채웠어요. 재료가 모자라면 운동해도 덜 자라요. 하루 ' + protGoal() + 'g, 끼니마다 손바닥만 한 고기·생선·두부를 먹어요.');
+  var mon0 = monOf(t);
+  var ovr = [], und = [];
+  if (!restFirst()) EX.forEach(function (e) {
+    var lw = weekHard(e.k, mon0 - 7, mon0 - 1), pl = weekPlan(e.k);
+    if (lw.days >= 2 && lw.n > 20) ovr.push(LAD[e.k].p + ' ' + lw.n);
+    else if (lw.days >= 2 && lw.n < pl * 0.6) und.push(LAD[e.k].p + ' ' + lw.n + '/' + pl);
+  });
+  if (ovr.length) add('운동량 과함', '지난주 진짜 세트가 ' + ovr.join(', ') + '개였어요. 주 20세트 넘게는 효과보다 피로가 커요. 계획 세트까지만 해요.');
+  if (und.length) add('조금 더', '지난주 진짜 세트가 ' + und.join(', ') + '개로 계획보다 적어요. 운동하는 날 세트를 하나씩 더해요.');
   if (bd.length >= 3 && av(bd) > 1545) add('30분만 일찍', '일주일 평균 취침이 ' + hhmm(Math.round(av(bd))) + '예요. 오늘 30분만 당겨요.');
   var cw = D.weeks[w - 1] || {};
   if (cw.weight == null) add('이번 주 체중 재기', '아침 공복에 재서 몸 탭에 적어요. 먹는 양 제안이 이 숫자로 나와요.');
@@ -611,6 +636,79 @@ function roadHtml() {
   h += '</ol><p class="small muted" style="margin:10px 0 0">다가오는 일</p><ul class="t">';
   MILES.filter(function (m) { return m[0] >= w; }).slice(0, 4).forEach(function (m) { h += '<li><b>' + m[0] + '주차' + (m[0] === w ? ' (이번 주)' : '') + '</b> ' + esc(m[1]) + '</li>'; });
   return h + '</ul></div>';
+}
+
+/* ---------- 세트 기록 ---------- */
+var SN = { push: '팔굽', squat: '스쿼트', pull: '턱걸이' }, WARM = 0.6;
+function parseSets(str) {
+  var o = {};
+  String(str || '').split('|').forEach(function (p) {
+    p = p.trim(); if (!p) return;
+    var m = /^(\S+)\s+(.*)$/.exec(p); if (!m) return;
+    var k = Object.keys(SN).filter(function (x) { return SN[x] === m[1]; })[0]; if (!k) return;
+    o[k] = (m[2].match(/\d+/g) || []).map(Number).filter(function (v) { return v > 0; });
+  });
+  return o;
+}
+function fmtSets(o) { return EX.filter(function (e) { return o[e.k] && o[e.k].length; }).map(function (e) { return SN[e.k] + ' ' + o[e.k].join('·'); }).join(' | '); }
+function setsOf(r, k) { if (!r) return []; var o = parseSets(r.sets); if (o[k]) return o[k].slice(); var v = +r[k] || 0; return v ? [v] : []; }
+function hasSets(r) { return !!(r && r.sets && String(r.sets).trim()); }
+/* 최고의 60% 미만은 예열로 본다 (앱 기준) */
+function hardOf(a) { var mx = Math.max.apply(null, a.concat([0])); return a.filter(function (v) { return v >= mx * WARM; }); }
+function isBack(t) { var l = lastWork(t - 1); return l >= 0 && t - l >= 7; }
+function slowDay(t) { var r = rec[t] || {}; return r.type === '운동B' && phaseNow() < 2; }
+function planRange(k, t) {
+  var b = bestBefore(k, t), sl = slowDay(t); if (!b) return null;
+  var lo = Math.max(1, Math.round(b * (sl ? 0.5 : 0.7))), hi = Math.max(lo, Math.round(b * (sl ? 0.7 : 0.9)));
+  return { lo: lo, hi: hi };
+}
+/* 그날 그 동작의 계획 세트 수. 0이면 오늘 계획에 없는 동작 */
+function planSets(k, t) {
+  var p = phaseNow(), r = rec[t] || {}, n = SETS[p];
+  if (p >= 2 && ((k === 'squat') !== (r.type === '운동B'))) return 0;
+  if (planWeek() <= 1) n = 2;
+  if (easyWeek() || isBack(t)) n = Math.max(1, Math.floor(n / 2));
+  return n;
+}
+function monOf(t) { return t - (dowOf(pd(D.start) + t) + 6) % 7; }
+function weekHard(k, a, b) { var n = 0, reps = 0, days = 0; for (var j = Math.max(a, 0); j <= b; j++) { var r = rec[j]; if (!r || !isWork(r.type)) continue; var h = hardOf(setsOf(r, k)); if (hasSets(r)) days++; n += h.length; reps += setsOf(r, k).reduce(function (x, y) { return x + y; }, 0); } return { n: n, reps: reps, days: days }; }
+function weekPlan(k) { var p = phaseNow(), per = PERWK[p]; var n = SETS[p] * (p >= 2 ? 2 : per); if (calWeek() <= 1) n = 2 * per; if (easyWeek()) n = Math.floor(n / 2); return n; }
+/* 한 동작 판정: more 더 / ok 딱 / over 과함 / easy 여유 */
+function setVerdict(k, t) {
+  var r = rec[t] || {}, a = setsOf(r, k); if (!a.length) return null;
+  var h = hardOf(a), w = a.length - h.length, pn = planSets(k, t), pr = planRange(k, t), today = t === idxOf(effToday());
+  var st = LAD[k].s[stepAt(k, t)], mx = Math.max.apply(null, a);
+  var lines = [], cls = 'ok';
+  lines.push('진짜 세트 ' + h.length + '개' + (w ? ' · 예열 ' + w + '개' : '') + (pn ? ' · 계획 ' + pn + '세트' : ' · 오늘은 보너스'));
+  if (pn && h.length < pn) { cls = 'more'; lines.push(today ? (pn - h.length) + '세트 더 하면 계획을 채워요.' + (pr ? ' 세트마다 ' + pr.lo + '~' + pr.hi + '개.' : '') : '계획보다 ' + (pn - h.length) + '세트 적었어요.'); }
+  else if (pn && h.length > pn + 2) { cls = 'over'; lines.push('계획보다 ' + (h.length - pn) + '세트 많아요. 여기서 멈춰요. 회복이 늦어져서 다음 운동이 약해져요.'); }
+  if (h.length >= 2) {
+    var f = h[0], l = h[h.length - 1];
+    if (l < f * 0.6) { if (cls !== 'over') cls = 'over'; lines.push('첫 세트 ' + f + '개에서 마지막 ' + l + '개로 많이 떨어졌어요. 세트 사이를 2~3분으로 늘리거나 첫 세트에서 1~2개 남겨요.'); }
+    else if (pn && h.length >= pn && pr && Math.min.apply(null, h) >= pr.hi && l >= f * 0.9) { cls = 'easy'; lines.push('개수가 거의 안 떨어졌어요. 여유가 있어요. 다음엔 세트마다 1~2개 더 해요.'); }
+  }
+  /* 지난 3번의 첫 진짜 세트와 비교 */
+  var prev = [], st0 = stepAt(k, t);
+  for (var j = t - 1; j >= 0 && prev.length < 3; j--) { var rj = rec[j]; if (!rj || !isWork(rj.type) || stepAt(k, j) !== st0) continue; var hj = hardOf(setsOf(rj, k)); if (hj.length) prev.push(hj[0]); }
+  if (prev.length >= 2 && h.length) { prev.sort(function (x, y) { return x - y; }); var med = prev[Math.floor(prev.length / 2)]; if (h[0] < med * 0.85) { if (cls === 'ok' || cls === 'easy') cls = 'over'; lines.push('첫 세트가 평소(' + med + '개)보다 낮아요. 피로가 쌓였을 수 있어요. 오늘은 계획 세트까지만 해요.'); } }
+  if (mx < st.up) lines.push('다음 단계까지 ' + (st.up - mx) + '개 남았어요 (목표 ' + st.up + '개).');
+  else lines.push('단계 목표 ' + st.up + '개를 넘었어요.');
+  if (cls === 'ok' && lines.length <= 2) lines.splice(1, 0, '딱 좋아요.');
+  return { cls: cls, lines: lines };
+}
+var VLAB = { more: '더 해요', ok: '딱 좋아요', over: '과해요', easy: '여유 있어요' };
+function weekHtml(t) {
+  var mon = monOf(t), any = false, h = '';
+  EX.forEach(function (e) {
+    var w = weekHard(e.k, mon, t), pl = weekPlan(e.k); if (w.days) any = true;
+    var pct = Math.min(100, Math.round(w.n / Math.max(pl, 1) * 100)), over = w.n > 20;
+    var lw = weekHard(e.k, mon - 7, mon - 1);
+    h += '<div class="wv"><div class="wvh"><b>' + esc(LAD[e.k].p) + '</b><span>' + w.n + '/' + pl + '세트' + (lw.reps ? ' · 총 ' + w.reps + '개 (지난주 ' + lw.reps + ')' : (w.reps ? ' · 총 ' + w.reps + '개' : '')) + '</span></div>' +
+      '<div class="wvb"><i style="width:' + pct + '%' + (over ? ';background:#d77a6a' : '') + '"></i></div>' +
+      (over ? '<p class="small" style="margin:4px 0 0;color:#d77a6a">주 20세트를 넘었어요. 더 해도 효과가 거의 안 늘고 피로만 쌓여요.</p>' : '') + '</div>';
+  });
+  if (!any) return '';
+  return '<div class="card"><h3>이번 주 운동량 <span class="tag off">세트 기록 기준</span></h3><p class="hint">부위마다 진짜 세트 수예요. 계획만큼 채우면 충분하고, 주 20세트를 넘기면 과해요.' + ev('vol') + '</p>' + h + '</div>';
 }
 
 var MSGS = [
@@ -771,6 +869,29 @@ $('#saveState').addEventListener('click', function () { flush(); });
 document.addEventListener('focusin', function (e) { if (e.target.matches && e.target.matches('input')) document.body.classList.add('kb'); });
 document.addEventListener('focusout', function () { document.body.classList.remove('kb'); });
 
+var selS = {};
+function selKey(k, i) { return i + ':' + k; }
+function selIdx(k, i) { var a = setsOf(rec[i], k), s0 = selS[selKey(k, i)]; return (s0 == null || s0 >= a.length) ? a.length - 1 : s0; }
+function selVal(k, i) { var a = setsOf(rec[i], k); return a.length ? a[selIdx(k, i)] : 0; }
+function setRowHtml(k, i) {
+  var a = setsOf(rec[i], k), si = selIdx(k, i), mx = Math.max.apply(null, a.concat([0]));
+  var h = '<div class="setrow">';
+  a.forEach(function (v, n) { h += '<button class="st' + (n === si ? ' on' : '') + (v < mx * WARM ? ' wu' : '') + '" data-a="ssel" data-k="' + k + '" data-v="' + n + '"><small>' + (n + 1) + '세트</small>' + v + '</button>'; });
+  h += '<button class="st add" data-a="sadd" data-k="' + k + '">+ 세트</button>';
+  if (a.length) h += '<button class="st del" data-a="sdel" data-k="' + k + '">' + (si + 1) + '세트 지우기</button>';
+  return h + '</div>';
+}
+function verdictHtml(k, i) {
+  var v = setVerdict(k, i); if (!v) return '';
+  return '<div class="vd ' + v.cls + '"><b>' + VLAB[v.cls] + '</b>' + v.lines.map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('') + '</div>';
+}
+function commitSets(k, i, a) {
+  var o = parseSets((rec[i] || {}).sets);
+  EX.forEach(function (e) { if (!o[e.k]) { var v = setsOf(rec[i], e.k); if (v.length) o[e.k] = v; } });
+  o[k] = a;
+  var f = { sets: fmtSets(o) }; f[k] = a.length ? Math.max.apply(null, a) : '';
+  change(f);
+}
 function change(f) {
   var i = idxOf(viewDate);
   if (i < 0) return;
@@ -917,7 +1038,7 @@ function renderToday() {
 
   h += '<div class="week">' + wkd.html + '</div>';
 
-  if (isToday) h += progHtml(i) + ladPromptHtml() + adviceHtml();
+  if (isToday) h += progHtml(i) + ladPromptHtml() + adviceHtml() + weekHtml(i);
 
   /* 1. 운동 종류 */
   h += '<div class="card"><h3>1. 오늘 뭐 했나요 <span class="tag' + (r.type ? '' : ' off') + '">' + (r.type ? '완료' : '선택') + '</span></h3>' +
@@ -930,7 +1051,7 @@ function renderToday() {
   /* 2. 개수 */
   if (isWork(r.type)) {
     h += '<div class="card"><h3>2. 오늘의 기록 <span class="tag' + (q2(i) ? '' : ' off') + '">' + (q2(i) ? '완료' : '입력') + '</span></h3>' +
-      '<p class="hint">가장 많이 한 세트의 개수를 적어요. 지난번보다 1개만 넘기면 됩니다.</p>';
+      '<p class="hint">세트를 끝낼 때마다 [+ 세트]를 누르고 개수를 맞춰요. 예열 세트도 적어도 돼요. 최고의 60%가 안 되는 세트는 예열로 빼고 계산해요.</p>';
     EX.forEach(function (e) {
       var v = Number(r[e.k]) || 0;
       var prevB = bestBefore(e.k, i);
@@ -938,11 +1059,12 @@ function renderToday() {
       var stI = stepAt(e.k, i), stO = LAD[e.k].s[stI];
       h += '<div class="ex"><div class="exh"><span class="nm2"><b>' + esc(stO.n) + (isNB ? '<span class="newbest">NEW BEST</span>' : '') + '</b><button class="demo" data-a="demo" data-v="' + e.k + '">동작 보기</button></span>' +
         '<small>지난번 ' + prevVal(e.k, i) + ' · 최고 ' + Math.max(prevB, v) + ' · ' + (stI + 1) + '단계 목표 ' + stO.up + (stO.one ? '(한쪽)' : '') + '</small></div>' +
-        '<div class="exr"><button class="sb" data-a="dec" data-k="' + e.k + '">−</button>' +
-        '<div class="num' + (isNB ? ' pr' : '') + '">' + v + '</div>' +
+        setRowHtml(e.k, i) +
+        '<div class="exr"><button class="sb" data-a="dec" data-k="' + e.k + '"' + (setsOf(r, e.k).length ? '' : ' disabled') + '>−</button>' +
+        '<div class="num' + (isNB ? ' pr' : '') + '">' + selVal(e.k, i) + '</div>' +
         '<button class="sb pl" data-a="inc" data-k="' + e.k + '" data-n="1">+1</button>' +
         '<button class="sb pl" data-a="inc" data-k="' + e.k + '" data-n="5">+5</button>' +
-        (e.k === 'squat' ? '<button class="sb pl" data-a="inc" data-k="squat" data-n="10">+10</button>' : '') + '</div></div>';
+        (e.k === 'squat' ? '<button class="sb pl" data-a="inc" data-k="squat" data-n="10">+10</button>' : '') + '</div>' + verdictHtml(e.k, i) + '</div>';
     });
     h += '</div>';
   }
@@ -1279,7 +1401,7 @@ function renderLog(){
   h+='<div class="card"><h3>지난 기록</h3><p class="hint">누르면 그날 기록을 열어 고칠 수 있어요.</p>';
   var any=false;
   for(var k=t;k>=Math.max(a,0);k--){var r=rec[k];if(!r||!(r.type||r.protein||r.bed||r.mood||r.memo))continue;any=true;
-    var meta=[];if(r.type)meta.push(r.type);EX.forEach(function(e){if(+r[e.k]>0)meta.push(e.n+' '+r[e.k])});if(r.protein)meta.push('단백질✓');if(r.bed)meta.push('취침 '+normBed(r.bed));if(r.mood)meta.push(MOODS[r.mood-1]);
+    var meta=[];if(r.type)meta.push(r.type);if(hasSets(r))meta.push(r.sets.replace(/ \| /g,' · '));else EX.forEach(function(e){if(+r[e.k]>0)meta.push(e.n+' '+r[e.k])});if(r.protein)meta.push('단백질✓');if(r.bed)meta.push('취침 '+normBed(r.bed));if(r.mood)meta.push(MOODS[r.mood-1]);
     var dd=dateOf(k);h+='<button class="lrow" data-a="openday" data-v="'+dd+'"><b>'+dd.slice(5).replace('-','/')+' ('+DOW[dowOf(pd(dd))]+')</b><span>'+esc(meta.join(' · '))+(r.memo?'<br>📝 '+esc(r.memo):'')+'</span><span class="chev">›</span></button>';}
   if(!any)h+='<p class="hint">아직 기록이 없어요.</p>';
   h+='</div>';
@@ -1472,12 +1594,16 @@ document.addEventListener('click', function (e) {
   else if (a === 'timerDone') { $('#modal').classList.add('hidden'); window.scrollTo(0, 400); }
   else if (a === 'day') { viewDate = el.getAttribute('data-v'); render(); }
   else if (a === 'type') { var t = el.getAttribute('data-v'); change({ type: r.type === t ? '' : t }); }
-  else if (a === 'inc') {
-    var k = el.getAttribute('data-k'), n = Number(el.getAttribute('data-n'));
-    var o = {}; o[k] = (Number(r[k]) || 0) + n; change(o);
-  }
-  else if (a === 'dec') {
-    var k2 = el.getAttribute('data-k'); var o2 = {}; o2[k2] = Math.max(0, (Number(r[k2]) || 0) - 1); change(o2);
+  else if (a === 'inc' || a === 'dec' || a === 'sadd' || a === 'sdel' || a === 'ssel') {
+    var k = el.getAttribute('data-k'), ii = idxOf(viewDate), sa = setsOf(r, k), si = selIdx(k, ii);
+    if (a === 'ssel') { selS[selKey(k, ii)] = Number(el.getAttribute('data-v')); render(); return; }
+    if (a === 'sadd') {
+      var pr = planRange(k, ii), sug = sa.length ? sa[sa.length - 1] : (pr ? pr.hi : (prevVal(k, ii) > 0 ? prevVal(k, ii) : 10));
+      sa.push(sug); selS[selKey(k, ii)] = sa.length - 1;
+    } else if (a === 'sdel') { if (!sa.length) return; sa.splice(si, 1); selS[selKey(k, ii)] = sa.length - 1; }
+    else if (a === 'inc') { var n = Number(el.getAttribute('data-n')); if (!sa.length) { sa = [n]; selS[selKey(k, ii)] = 0; } else sa[si] = sa[si] + n; }
+    else { if (!sa.length) return; sa[si] = Math.max(1, sa[si] - 1); }
+    commitSets(k, ii, sa);
   }
   else if (a === 'protein') change({ protein: !r.protein });
   else if (a === 'mood') { var mv = Number(el.getAttribute('data-v')); change({ mood: r.mood === mv ? '' : mv }); }
