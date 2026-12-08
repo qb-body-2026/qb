@@ -154,6 +154,9 @@ input[type=time],input[type=number],input[type=text]{
 .ladl li.ok{color:var(--sub)}.ladl li.lk{color:var(--sub);opacity:.55}.ladl li.cur{color:var(--volt);font-weight:800}
 .ladl small{font-size:11px;white-space:nowrap}
 .pmv{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:14px}.pmv span{color:var(--volt);font-weight:800;text-align:right}
+.thr{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin:0 0 8px;font-size:13px;color:var(--sub)}
+.thr b{color:var(--volt);font-size:15px}.thr small{font-size:11px;width:100%}
+.st.hd{border-color:rgba(201,166,107,.55)}
 .setrow{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
 .st{min-width:52px;padding:6px 8px;border-radius:12px;background:var(--card2);border:1px solid var(--line);font-size:17px;font-weight:900;color:var(--text);line-height:1.1}
 .st small{display:block;font-size:10px;font-weight:700;color:var(--sub)}
@@ -542,7 +545,7 @@ function movesFor(type, t, back) {
     var o = LAD[k].s[stepAt(k, t)], b = bestBefore(k, t), q;
     if (!b) q = '자세가 무너지기 2~3개 전까지';
     else { var lo = Math.max(1, Math.round(b * (slow ? 0.5 : 0.7))), hi = Math.max(lo, Math.round(b * (slow ? 0.7 : 0.9))); q = (lo === hi ? lo : lo + '~' + hi) + '개'; }
-    var dn = setsOf(r, k), hd = hardOf(dn);
+    var dn = setsOf(r, k), hd = hardK(k, t);
     if (dn.length) q += ' · ' + hd.length + '/' + n + ' 완료';
     return [o.n + (o.one ? ' (한쪽씩)' : ''), n + '세트 × ' + q];
   }
@@ -655,7 +658,9 @@ function fmtSets(o) { return EX.filter(function (e) { return o[e.k] && o[e.k].le
 function setsOf(r, k) { if (!r) return []; var o = parseSets(r.sets); if (o[k]) return o[k].slice(); var v = +r[k] || 0; return v ? [v] : []; }
 function hasSets(r) { return !!(r && r.sets && String(r.sets).trim()); }
 /* 최고의 60% 미만은 예열로 본다 (앱 기준) */
-function hardOf(a) { var mx = Math.max.apply(null, a.concat([0])); return a.filter(function (v) { return v >= mx * WARM; }); }
+function hardThr(k, t, a) { var b = Math.max(bestBefore(k, t), Math.max.apply(null, (a || []).concat([0]))); return b ? Math.max(1, Math.ceil(b * WARM)) : 0; }
+function hardOf(a, thr) { if (thr == null) thr = Math.max.apply(null, a.concat([0])) * WARM; return a.filter(function (v) { return v >= thr; }); }
+function hardK(k, t) { var a = setsOf(rec[t], k); return hardOf(a, hardThr(k, t, a)); }
 function isBack(t) { var l = lastWork(t - 1); return l >= 0 && t - l >= 7; }
 function slowDay(t) { var r = rec[t] || {}; return r.type === '운동B' && phaseNow() < 2; }
 function planRange(k, t) {
@@ -672,12 +677,12 @@ function planSets(k, t) {
   return n;
 }
 function monOf(t) { return t - (dowOf(pd(D.start) + t) + 6) % 7; }
-function weekHard(k, a, b) { var n = 0, reps = 0, days = 0; for (var j = Math.max(a, 0); j <= b; j++) { var r = rec[j]; if (!r || !isWork(r.type)) continue; var h = hardOf(setsOf(r, k)); if (hasSets(r)) days++; n += h.length; reps += setsOf(r, k).reduce(function (x, y) { return x + y; }, 0); } return { n: n, reps: reps, days: days }; }
+function weekHard(k, a, b) { var n = 0, reps = 0, days = 0; for (var j = Math.max(a, 0); j <= b; j++) { var r = rec[j]; if (!r || !isWork(r.type)) continue; var h = hardK(k, j); if (hasSets(r)) days++; n += h.length; reps += setsOf(r, k).reduce(function (x, y) { return x + y; }, 0); } return { n: n, reps: reps, days: days }; }
 function weekPlan(k) { var p = phaseNow(), per = PERWK[p]; var n = SETS[p] * (p >= 2 ? 2 : per); if (calWeek() <= 1) n = 2 * per; if (easyWeek()) n = Math.floor(n / 2); return n; }
 /* 한 동작 판정: more 더 / ok 딱 / over 과함 / easy 여유 */
 function setVerdict(k, t) {
   var r = rec[t] || {}, a = setsOf(r, k); if (!a.length) return null;
-  var h = hardOf(a), w = a.length - h.length, pn = planSets(k, t), pr = planRange(k, t), today = t === idxOf(effToday());
+  var h = hardK(k, t), w = a.length - h.length, pn = planSets(k, t), pr = planRange(k, t), today = t === idxOf(effToday());
   var st = LAD[k].s[stepAt(k, t)], mx = Math.max.apply(null, a);
   var lines = [], cls = 'ok';
   lines.push('진짜 세트 ' + h.length + '개' + (w ? ' · 예열 ' + w + '개' : '') + (pn ? ' · 계획 ' + pn + '세트' : ' · 오늘은 보너스'));
@@ -690,7 +695,7 @@ function setVerdict(k, t) {
   }
   /* 지난 3번의 첫 진짜 세트와 비교 */
   var prev = [], st0 = stepAt(k, t);
-  for (var j = t - 1; j >= 0 && prev.length < 3; j--) { var rj = rec[j]; if (!rj || !isWork(rj.type) || stepAt(k, j) !== st0) continue; var hj = hardOf(setsOf(rj, k)); if (hj.length) prev.push(hj[0]); }
+  for (var j = t - 1; j >= 0 && prev.length < 3; j--) { var rj = rec[j]; if (!rj || !isWork(rj.type) || stepAt(k, j) !== st0) continue; var hj = hardK(k, j); if (hj.length) prev.push(hj[0]); }
   if (prev.length >= 2 && h.length) { prev.sort(function (x, y) { return x - y; }); var med = prev[Math.floor(prev.length / 2)]; if (h[0] < med * 0.85) { if (cls === 'ok' || cls === 'easy') cls = 'over'; lines.push('첫 세트가 평소(' + med + '개)보다 낮아요. 피로가 쌓였을 수 있어요. 오늘은 계획 세트까지만 해요.'); } }
   if (mx < st.up) lines.push('다음 단계까지 ' + (st.up - mx) + '개 남았어요 (목표 ' + st.up + '개).');
   else lines.push('단계 목표 ' + st.up + '개를 넘었어요.');
@@ -875,9 +880,10 @@ function selKey(k, i) { return i + ':' + k; }
 function selIdx(k, i) { var a = setsOf(rec[i], k), s0 = selS[selKey(k, i)]; return (s0 == null || s0 >= a.length) ? a.length - 1 : s0; }
 function selVal(k, i) { var a = setsOf(rec[i], k); return a.length ? a[selIdx(k, i)] : 0; }
 function setRowHtml(k, i) {
-  var a = setsOf(rec[i], k), si = selIdx(k, i), mx = Math.max.apply(null, a.concat([0]));
-  var h = '<div class="setrow">';
-  a.forEach(function (v, n) { h += '<button class="st' + (n === si ? ' on' : '') + (v < mx * WARM ? ' wu' : '') + '" data-a="ssel" data-k="' + k + '" data-v="' + n + '"><small>' + (n + 1) + '세트</small>' + v + '</button>'; });
+  var a = setsOf(rec[i], k), si = selIdx(k, i), thr = hardThr(k, i, a), b = Math.max(bestBefore(k, i), Math.max.apply(null, a.concat([0])));
+  var h = thr ? '<div class="thr">진짜 세트 기준 <b>' + thr + '개 이상</b><small>최고 ' + b + '개의 60% · 이보다 적으면 예열</small></div>' : '<div class="thr"><small>첫 기록이에요. 오늘 최고의 60%가 진짜 세트 기준이 돼요.</small></div>';
+  h += '<div class="setrow">';
+  a.forEach(function (v, n) { var hd = !thr || v >= thr; h += '<button class="st' + (n === si ? ' on' : '') + (hd ? ' hd' : ' wu') + '" data-a="ssel" data-k="' + k + '" data-v="' + n + '"><small>' + (hd ? (n + 1) + '세트' : '예열') + '</small>' + v + '</button>'; });
   h += '<button class="st add" data-a="sadd" data-k="' + k + '">+ 세트</button>';
   if (a.length) h += '<button class="st del" data-a="sdel" data-k="' + k + '">' + (si + 1) + '세트 지우기</button>';
   return h + '</div>';
@@ -1052,7 +1058,7 @@ function renderToday() {
   /* 2. 개수 */
   if (isWork(r.type)) {
     h += '<div class="card"><h3>2. 오늘의 기록 <span class="tag' + (q2(i) ? '' : ' off') + '">' + (q2(i) ? '완료' : '입력') + '</span></h3>' +
-      '<p class="hint">세트를 끝낼 때마다 [+ 세트]를 누르고 개수를 맞춰요. 예열 세트도 적어도 돼요. 최고의 60%가 안 되는 세트는 예열로 빼고 계산해요.</p>';
+      '<p class="hint">세트를 끝낼 때마다 [+ 세트]를 누르고 개수를 맞춰요. 예열도 적어요. 동작마다 나오는 기준 개수를 넘긴 세트만 진짜 세트로 쳐요.</p>';
     EX.forEach(function (e) {
       var v = Number(r[e.k]) || 0;
       var prevB = bestBefore(e.k, i);
